@@ -32,8 +32,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Verify preinstalled Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          test -d "$ANDROID_HOME/platforms"
+          ls -1 "$ANDROID_HOME/platforms"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -64,7 +67,7 @@ jobs:
           retention-days: 30
 
       - name: Run unit tests
-        if: always()
+        if: success()
         run: ./gradlew --no-daemon testDebugUnitTest
 
       - name: Upload unit test report
