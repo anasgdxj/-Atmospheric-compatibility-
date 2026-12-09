@@ -15,8 +15,16 @@ function shell(){root.replaceChildren();const h=el("header","header");const symb
 function panel(){return el("section","panel");}
 function renderInvalid(){shell();const p=panel();p.append(el("div","hero-icon","🔗"),el("p","eyebrow","رابط الدعوة"),el("h1","","تعذّر فتح هذا التحدي"),el("p","muted","قد يكون الرابط ناقصاً أو تم نسخه بشكل غير كامل. اطلب من المرسل إعادة مشاركته."),btn("العودة", "primary",()=>location.href="/"));root.append(p);}
 function renderIntro(){
- shell();const p=panel();p.append(el("div","hero-icon",pack.emoji),el("p","eyebrow","وصلك تحدٍ جديد"),el("h1","",challenge.creatorName+" يتحداك في "+pack.title),el("p","muted",pack.subtitle),el("div","info-line","١٠ أسئلة · ٤ اختيارات · النتيجة فوراً"));
- const form=el("form","form");const label=el("label","","الاسم الذي سيظهر في النتيجة");const input=el("input","name-input");input.type="text";input.maxLength=50;input.required=true;input.autocomplete="nickname";input.placeholder="اكتب اسمك أو لقبك";label.append(input);const start=el("button","primary","ابدأ التحدي");start.type="submit";form.append(label,start);form.addEventListener("submit",ev=>{ev.preventDefault();playerName=input.value.trim();if(playerName)renderQuestion();});p.append(form,el("p","privacy","لا تحتاج إلى تثبيت التطبيق أو إنشاء حساب. تتم مقارنة الإجابات داخل متصفحك على جهازك."));root.append(p);
+ shell();
+ const install=el("section","install-card");
+ install.append(el("h2","","التجربة الأفضل داخل التطبيق"),el("p","","ثبّت تطابق الأجواء ثم ارجع إلى هذه الصفحة واضغط «فتح التحدي في التطبيق»؛ سيُفتح نفس التحدي دون أن تفقد رابط الدعوة."));
+ const installActions=el("div","install-actions");
+ const download=document.createElement("a");download.className="install-link download";download.href="/download";download.textContent="تنزيل التطبيق APK";download.setAttribute("aria-label","تنزيل تطبيق تطابق الأجواء");
+ const open=document.createElement("a");open.className="install-link open";open.href=location.href;open.textContent="فتح التحدي في التطبيق";
+ installActions.append(download,open);
+ install.append(installActions,el("p","install-note","بعد اكتمال التثبيت، ارجع إلى هذه الصفحة واضغط زر فتح التحدي. إذا لم يفتح التطبيق، يمكنك إكمال التحدي من المتصفح."));
+ const p=panel();p.append(el("div","hero-icon",pack.emoji),el("p","eyebrow","وصلك تحدٍ جديد"),el("h1","",challenge.creatorName+" يتحداك في "+pack.title),el("p","muted",pack.subtitle),el("div","info-line","١٠ أسئلة · ٤ اختيارات · النتيجة فوراً"));
+ const form=el("form","form");const label=el("label","","الاسم الذي سيظهر في النتيجة");const input=el("input","name-input");input.type="text";input.maxLength=50;input.required=true;input.autocomplete="nickname";input.placeholder="اكتب اسمك أو لقبك";label.append(input);const start=el("button","primary","أكمل التحدي من المتصفح");start.type="submit";form.append(label,start);form.addEventListener("submit",ev=>{ev.preventDefault();playerName=input.value.trim();if(playerName)renderQuestion();});p.append(form,el("p","privacy","يمكنك المشاركة دون تثبيت التطبيق أو إنشاء حساب. تتم مقارنة الإجابات داخل متصفحك على جهازك."));root.append(install,p);
 }
 function renderQuestion(){
  shell();const p=panel();const heading=el("div","progress-head");heading.append(el("span","eyebrow","السؤال "+(step+1)+" من 10"),el("b","",(step+1)*10+"%"));const track=el("div","track");const fill=el("span","fill");fill.style.width=((step+1)*10)+"%";track.append(fill);p.append(heading,track,el("span","topic",questions[step].topic),el("h2","question",questions[step].prompt));
