@@ -14,7 +14,7 @@ test("HTTPS challenge link roundtrips Arabic payload",()=>{
  assert.deepEqual(decodeChallenge(url,ids),payload);
 });
 test("malformed links, unknown packs and bad answer indexes are rejected",()=>{
- assert.equal(decodeChallenge("https://vibematch-challenge.pages.dev/c?d=VM1-invalid",ids),null);
+ assert.equal(decodeChallenge("https://vibematch-challenge.anasgdxj.workers.dev/c?d=VM1-invalid",ids),null);
  const bad=buildShareUrl({creatorName:"سارة",pack:"friends",answers:[0,1,2,3,0,1,2,3,0,4]});
  assert.equal(decodeChallenge(bad,ids),null);
  const json=JSON.stringify({n:"سارة",p:"unknown",a:answers});

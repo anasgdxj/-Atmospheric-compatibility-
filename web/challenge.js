@@ -1,4 +1,4 @@
-export const SHARE_BASE_URL = "https://vibematch-challenge.pages.dev/c";
+export const SHARE_BASE_URL = "https://vibematch-challenge.anasgdxj.workers.dev/c";
 
 export function encodePayload(payload) {
   const bytes = new TextEncoder().encode(JSON.stringify({n:String(payload.creatorName).trim(),p:payload.pack,a:payload.answers}));

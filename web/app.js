@@ -11,7 +11,7 @@ const questions=challenge?PACKS[challenge.pack]:[];
 
 function el(tag,cls="",text=""){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;}
 function btn(text,cls,action){const e=el("button",cls,text);e.type="button";e.addEventListener("click",action);return e;}
-function shell(){root.replaceChildren();const h=el("header","header");const symbol=el("span","symbol","✦");const brand=el("div","brand");brand.append(el("b","","تطابق الأجواء"),el("small","","VibeMatch"));h.append(symbol,brand,el("span","pill","","تحدي مباشر"));root.append(h);}
+function shell(){root.replaceChildren();const h=el("header","header");const symbol=el("span","symbol","✦");const brand=el("div","brand");brand.append(el("b","","تطابق الأجواء"),el("small","","VibeMatch"));h.append(symbol,brand,el("span","pill","تحدي مباشر"));root.append(h);}
 function panel(){return el("section","panel");}
 function renderInvalid(){shell();const p=panel();p.append(el("div","hero-icon","🔗"),el("p","eyebrow","رابط الدعوة"),el("h1","","تعذّر فتح هذا التحدي"),el("p","muted","قد يكون الرابط ناقصاً أو تم نسخه بشكل غير كامل. اطلب من المرسل إعادة مشاركته."),btn("العودة", "primary",()=>location.href="/"));root.append(p);}
 function renderIntro(){
@@ -30,6 +30,6 @@ function renderResult(){
  p.append(pointSection("نقاط التشابه",result.topMatches,"كل إجاباتكم كانت متطابقة.","أنت"),pointSection("الاختلافات",result.topDifferences,"لم تظهر اختلافات في إجاباتكم.","أنت"));
  const actions=el("div","actions");actions.append(btn("مشاركة النتيجة","primary",async()=>{const text="أنا "+playerName+" تحديت "+challenge.creatorName+" في «"+pack.title+"» ونتيجة توافقنا "+result.percentage+"%!\n"+location.href;try{if(navigator.share)await navigator.share({title:"نتيجة تطابق الأجواء",text,url:location.href});else{await navigator.clipboard.writeText(text);alert("تم نسخ النتيجة والرابط.");}}catch(err){if(err.name!=="AbortError")alert("تعذرت المشاركة من هذا المتصفح.");}}));
  actions.append(btn("فتح التحدي في التطبيق","secondary",()=>{location.href="vibematch://challenge?d="+encodeURIComponent(token);}));
- actions.append(btn("إعادة المحاولة","quiet",()=>{step=0;answers=Array(10).fill(null);result=null;renderIntro();}));p.append(actions,p.append(el("p","privacy","رابط الدعوة يحتوي على إجابات صاحب التحدي بصيغة Base64 للترميز فقط، وليست تشفيراً. لا تضعوا فيه معلومات سرية.")));root.append(p);
+ actions.append(btn("إعادة المحاولة","quiet",()=>{step=0;answers=Array(10).fill(null);result=null;renderIntro();}));p.append(actions,el("p","privacy","رابط الدعوة يحتوي على إجابات صاحب التحدي بصيغة Base64 للترميز فقط، وليست تشفيراً. لا تضعوا فيه معلومات سرية."));root.append(p);
 }
 if(challenge)renderIntro();else renderInvalid();

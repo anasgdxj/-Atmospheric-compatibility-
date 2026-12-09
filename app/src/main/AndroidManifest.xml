@@ -23,21 +23,20 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Deep link support for sharing Vibe Match challenges -->
+            <!-- Backward-compatible custom scheme -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:scheme="vibematch"
-                    android:host="challenge" />
+                <data android:scheme="vibematch" android:host="challenge" />
             </intent-filter>
 
+            <!-- Verified HTTPS App Link for challenge invitations -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="vibematch-challenge.pages.dev" android:path="/c" />
+                <data android:scheme="https" android:host="vibematch-challenge.anasgdxj.workers.dev" android:path="/c" />
             </intent-filter>
         </activity>
 
