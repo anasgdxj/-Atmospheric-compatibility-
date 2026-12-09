@@ -49,11 +49,13 @@ class ExampleRobolectricTest {
             answers = answersA
         )
         val url = ChallengeCodec.buildShareUrl(payload)
+        assertTrue(url.startsWith("vibematch://challenge?d="))
         val decoded = ChallengeCodec.decodeFromInput(url)
         assertNotNull(decoded)
         assertEquals("سارة", decoded?.creatorName)
         assertEquals(VibePack.WEEKLY_CHALLENGE, decoded?.pack)
         assertEquals(answersA, decoded?.answers)
+        assertEquals(null, ChallengeCodec.decodeFromInput("vibematch://challenge?d=invalid-token"))
 
         val answersB = listOf(0, 1, 2, 3, 0, 1, 2, 3, 1, 2) // 8 matches = 80%
         val result = ChallengeCodec.calculateResult(decoded!!, "فهد", answersB)
