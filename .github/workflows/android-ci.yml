@@ -1,32 +1,32 @@
-name: Android CI and APK
+name: Android APK Build
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: android-${{ github.ref }}
+  group: android-apk-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build:
-    name: Test and build APK
+  apk:
+    name: Build installable Android APK
     runs-on: ubuntu-latest
-    timeout-minutes: 35
-    env:
-      HAS_RELEASE_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    timeout-minutes: 45
 
     steps:
-      - name: Checkout
+      - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -35,14 +35,10 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Configure Gradle
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Make Gradle wrapper executable
-        run: chmod +x ./gradlew
-
-      - name: Prepare CI signing key
-        if: ${{ env.HAS_RELEASE_KEY != 'true' }}
+      - name: Create CI debug signing key
         run: |
           keytool -genkeypair -v \
             -keystore debug.keystore \
@@ -52,49 +48,34 @@ jobs:
             -keyalg RSA \
             -keysize 2048 \
             -validity 10000 \
-            -dname "CN=Android Debug,O=CI,C=US"
+            -dname "CN=Android Debug,O=Build,C=US"
 
-      - name: Prepare release signing key
-        if: ${{ env.HAS_RELEASE_KEY == 'true' }}
-        env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      - name: Build debug APK
         run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > my-upload-key.jks
-          test -s my-upload-key.jks
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --stacktrace assembleDebug
 
-      - name: Run unit tests
-        run: ./gradlew testDebugUnitTest --no-daemon
-
-      - name: Build signed release APK
-        if: ${{ env.HAS_RELEASE_KEY == 'true' }}
-        env:
-          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
-          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: ./gradlew assembleRelease --no-daemon
-
-      - name: Build installable debug APK
-        if: ${{ env.HAS_RELEASE_KEY != 'true' }}
-        run: ./gradlew assembleDebug --no-daemon
-
-      - name: Upload release APK
-        if: ${{ env.HAS_RELEASE_KEY == 'true' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: atmospheric-compatibility-release-${{ github.run_number }}
-          path: app/build/outputs/apk/release/*.apk
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Upload debug APK
-        if: ${{ env.HAS_RELEASE_KEY != 'true' }}
+      - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
           name: atmospheric-compatibility-debug-${{ github.run_number }}
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+          retention-days: 30
+
+      - name: Run unit tests
+        if: always()
+        run: ./gradlew --no-daemon testDebugUnitTest
+
+      - name: Upload unit test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atmospheric-compatibility-test-report-${{ github.run_number }}
+          path: app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: ignore
           retention-days: 14
 
-      - name: Remove temporary signing material
+      - name: Remove temporary signing key
         if: always()
-        run: rm -f my-upload-key.jks debug.keystore
+        run: rm -f debug.keystore
