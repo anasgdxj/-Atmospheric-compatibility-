@@ -1,6 +1,9 @@
 <resources>
     <string name="app_name">تطابق الأجواء</string>
-    <string name="app_subtitle">Vibe Match</string>
+    <string name="app_subtitle">VibeMatch by anasgdxj</string>
+    <string name="developer_name">anasgdxj</string>
+    <string name="developer_credit">تطوير anasgdxj</string>
+    <string name="copyright_notice">© 2026 anasgdxj</string>
     <string name="hero_hook">اكتشف نسبة التوافق الحقيقية بينك وبين أقرب شخص لك في 60 ثانية</string>
     <string name="enter_name_label">اسمك أو لقبك</string>
     <string name="enter_name_placeholder">مثال: سارة، فهد، أبو ريم...</string>

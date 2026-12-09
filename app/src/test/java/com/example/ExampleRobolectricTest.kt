@@ -49,7 +49,7 @@ class ExampleRobolectricTest {
             answers = answersA
         )
         val url = ChallengeCodec.buildShareUrl(payload)
-        assertTrue(url.startsWith("vibematch://challenge?d="))
+        assertTrue(url.startsWith("https://vibematch-challenge.anasgdxj.workers.dev/c?d="))
         val decoded = ChallengeCodec.decodeFromInput(url)
         assertNotNull(decoded)
         assertEquals("سارة", decoded?.creatorName)
@@ -57,7 +57,7 @@ class ExampleRobolectricTest {
         assertEquals(answersA, decoded?.answers)
         assertEquals(null, ChallengeCodec.decodeFromInput("vibematch://challenge?d=invalid-token"))
 
-        val answersB = listOf(0, 1, 2, 3, 0, 1, 2, 3, 1, 2) // 8 matches = 80%
+        val answersB = listOf(0, 1, 2, 3, 0, 1, 2, 3, 1, 2)
         val result = ChallengeCodec.calculateResult(decoded!!, "فهد", answersB)
         assertEquals(80, result.percentage)
         assertEquals(8, result.matchesCount)
@@ -70,5 +70,22 @@ class ExampleRobolectricTest {
         val countdown = WeeklyChallengeTimer.currentCountdown()
         assertTrue(countdown.weekId.contains("-W"))
         assertTrue(countdown.formattedRemainingAr.isNotBlank())
+    }
+
+    @Test
+    fun `challenge decoder rejects unknown packs and out of range answers`() {
+        val invalidJson = """{"n":"سارة","p":"invalid_pack","a":[0,1,2,3,0,1,2,3,0,1]}"""
+        val invalidToken = android.util.Base64.encodeToString(
+            invalidJson.toByteArray(Charsets.UTF_8),
+            android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP or android.util.Base64.NO_PADDING
+        )
+        assertEquals(null, ChallengeCodec.decodeFromInput("VM1-$invalidToken"))
+
+        val invalidAnswersJson = """{"n":"سارة","p":"friends","a":[0,1,2,3,0,1,2,3,0,4]}"""
+        val invalidAnswersToken = android.util.Base64.encodeToString(
+            invalidAnswersJson.toByteArray(Charsets.UTF_8),
+            android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP or android.util.Base64.NO_PADDING
+        )
+        assertEquals(null, ChallengeCodec.decodeFromInput("VM1-$invalidAnswersToken"))
     }
 }

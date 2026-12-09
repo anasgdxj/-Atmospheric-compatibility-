@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.anasgdxj.vibematch",
+      "sha256_cert_fingerprints": [
+        "D7:89:52:9A:7A:E0:4C:E6:4B:18:E7:7D:40:46:A1:9D:68:DE:E6:54:21:26:27:A7:AD:CD:5E:18:42:0D:50:32"
+      ]
+    }
+  }
+]
