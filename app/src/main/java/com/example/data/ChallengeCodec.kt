@@ -14,7 +14,7 @@ import kotlin.math.roundToInt
 object ChallengeCodec {
 
     private const val CODE_PREFIX = "VM1-"
-    private const val SHARE_BASE_URL = "https://vibematch.app/c?d="
+    private const val SHARE_BASE_URL = "vibematch://challenge?d="
 
     fun encodeToken(payload: ChallengePayload): String {
         val json = JSONObject().apply {
