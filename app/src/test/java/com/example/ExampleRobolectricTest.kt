@@ -78,8 +78,18 @@ class ExampleRobolectricTest {
             pack = VibePack.FRIENDS,
             answers = listOf(0, 1, 2, 3, 0, 1, 2, 3, 0, 1)
         )
-        val encoded = ChallengeCodec.encodeToken(payload)
-        val invalid = encoded.replace("friends", "invalid_pack")
-        assertEquals(null, ChallengeCodec.decodeFromInput("https://vibematch-challenge.pages.dev/c?d=$invalid"))
+        val invalidJson = """{"n":"سارة","p":"invalid_pack","a":[0,1,2,3,0,1,2,3,0,1]}"""
+        val invalidToken = android.util.Base64.encodeToString(
+            invalidJson.toByteArray(Charsets.UTF_8),
+            android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP or android.util.Base64.NO_PADDING
+        )
+        assertEquals(null, ChallengeCodec.decodeFromInput("VM1-$invalidToken"))
+
+        val invalidAnswersJson = """{"n":"سارة","p":"friends","a":[0,1,2,3,0,1,2,3,0,4]}"""
+        val invalidAnswersToken = android.util.Base64.encodeToString(
+            invalidAnswersJson.toByteArray(Charsets.UTF_8),
+            android.util.Base64.URL_SAFE or android.util.Base64.NO_WRAP or android.util.Base64.NO_PADDING
+        )
+        assertEquals(null, ChallengeCodec.decodeFromInput("VM1-$invalidAnswersToken"))
     }
 }
