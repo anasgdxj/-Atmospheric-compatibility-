@@ -61,9 +61,8 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
-            echo "Official release signing secrets are not configured; release APK build will be skipped."
-            echo "RELEASE_SIGNING_READY=false" >> "$GITHUB_ENV"
-            exit 0
+            echo "::error::Release signing secrets are missing or unavailable to this workflow run. Add them under the repository Settings > Secrets and variables > Actions > Repository secrets, then rerun this workflow."
+            exit 1
           fi
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > my-upload-key.jks
           test -s my-upload-key.jks
