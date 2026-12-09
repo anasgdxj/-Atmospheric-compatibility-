@@ -66,7 +66,7 @@ jobs:
         run: ./gradlew testDebugUnitTest --no-daemon
 
       - name: Build signed release APK
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        if: ${{ env.HAS_RELEASE_KEY == 'true' }}
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
           STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
@@ -74,11 +74,11 @@ jobs:
         run: ./gradlew assembleRelease --no-daemon
 
       - name: Build installable debug APK
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 == '' }}
+        if: ${{ env.HAS_RELEASE_KEY != 'true' }}
         run: ./gradlew assembleDebug --no-daemon
 
       - name: Upload release APK
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        if: ${{ env.HAS_RELEASE_KEY == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: atmospheric-compatibility-release-${{ github.run_number }}
@@ -87,7 +87,7 @@ jobs:
           retention-days: 30
 
       - name: Upload debug APK
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 == '' }}
+        if: ${{ env.HAS_RELEASE_KEY != 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: atmospheric-compatibility-debug-${{ github.run_number }}
