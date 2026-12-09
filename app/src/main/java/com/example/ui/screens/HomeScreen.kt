@@ -619,6 +619,16 @@ private fun HomeStartDestination(
             onClick = onOpenJoinDialog,
             modifier = Modifier.testTag("open_join_dialog_button")
         )
+
+        Text(
+            text = "${stringResource(id = R.string.developer_credit)}  •  ${stringResource(id = R.string.copyright_notice)}",
+            style = MaterialTheme.typography.labelSmall,
+            color = TextMutedOnDark,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp, bottom = 8.dp)
+        )
     }
 }
 
