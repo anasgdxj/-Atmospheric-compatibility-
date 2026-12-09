@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">تطابق الأجواء</string>
+    <string name="app_subtitle">Vibe Match</string>
+    <string name="hero_hook">اكتشف نسبة التوافق الحقيقية بينك وبين أقرب شخص لك في 60 ثانية</string>
+    <string name="enter_name_label">اسمك أو لقبك</string>
+    <string name="enter_name_placeholder">مثال: سارة، فهد، أبو ريم...</string>
+    <string name="choose_pack_title">اختر باقة الأجواء</string>
+    <string name="start_challenge_cta">ابدأ التحدي الآن</string>
+    <string name="join_challenge_cta">لديك رابط أو كود تحدٍ؟ افتحه هنا</string>
+    <string name="previous_question">السؤال السابق</string>
+    <string name="share_ready_title">أجواؤك جاهزة للمقارنة!</string>
+    <string name="copy_link">نسخ الرابط</string>
+    <string name="share_link">مشاركة التحدي</string>
+    <string name="simulate_partner">جرّب كطرف ثاني الآن (محاكاة)</string>
+    <string name="top_matches_title">أكثر 3 نقاط تتطابقان فيها</string>
+    <string name="top_differences_title">أكثر 3 نقاط تختلفان فيها</string>
+    <string name="vip_teaser_title">تحليل عميق + نصيحة للتقارب (VIP)</string>
+    <string name="download_png_cta">تحميل بطاقة النتيجة كصورة PNG</string>
+    <string name="share_card_cta">مشاركة البطاقة</string>
+    <string name="play_again_cta">تحدٍ جديد</string>
+</resources>
