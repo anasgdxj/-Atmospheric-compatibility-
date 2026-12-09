@@ -29,7 +29,7 @@ function renderResult(){
  const summary=el("div","summary");summary.append(el("b","","قراءة أجوائكم"),el("p","",result.vipTeaserSummary),el("p","tip",result.vipDeepTip));p.append(summary);
  p.append(pointSection("نقاط التشابه",result.topMatches,"كل إجاباتكم كانت متطابقة.","أنت"),pointSection("الاختلافات",result.topDifferences,"لم تظهر اختلافات في إجاباتكم.","أنت"));
  const actions=el("div","actions");actions.append(btn("مشاركة النتيجة","primary",async()=>{const text="أنا "+playerName+" تحديت "+challenge.creatorName+" في «"+pack.title+"» ونتيجة توافقنا "+result.percentage+"%!\n"+location.href;try{if(navigator.share)await navigator.share({title:"نتيجة تطابق الأجواء",text,url:location.href});else{await navigator.clipboard.writeText(text);alert("تم نسخ النتيجة والرابط.");}}catch(err){if(err.name!=="AbortError")alert("تعذرت المشاركة من هذا المتصفح.");}}));
- actions.append(btn("فتح التحدي في التطبيق","secondary",()=>{location.href="vibematch://challenge?d="+encodeURIComponent(token);}));
+
  actions.append(btn("إعادة المحاولة","quiet",()=>{step=0;answers=Array(10).fill(null);result=null;renderIntro();}));p.append(actions,el("p","privacy","رابط الدعوة يحتوي على إجابات صاحب التحدي بصيغة Base64 للترميز فقط، وليست تشفيراً. لا تضعوا فيه معلومات سرية."));root.append(p);
 }
 if(challenge)renderIntro();else renderInvalid();
