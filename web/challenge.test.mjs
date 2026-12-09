@@ -10,7 +10,7 @@ test("all seven app packs contain ten questions and four options each",()=>{
 test("HTTPS challenge link roundtrips Arabic payload",()=>{
  const payload={creatorName:"سارة",pack:"weekly_challenge",answers};
  const url=buildShareUrl(payload);
- assert.match(url,/^https:\/\/vibematch-challenge\.pages\.dev\/c\?d=VM1-/);
+ assert.match(url,/^https:\/\/vibematch-challenge\\.anasgdxj\\.workers\\.dev\/c\\?d=VM1-/);
  assert.deepEqual(decodeChallenge(url,ids),payload);
 });
 test("malformed links, unknown packs and bad answer indexes are rejected",()=>{
