@@ -49,7 +49,7 @@ class ExampleRobolectricTest {
             answers = answersA
         )
         val url = ChallengeCodec.buildShareUrl(payload)
-        assertTrue(url.startsWith("vibematch://challenge?d="))
+        assertTrue(url.startsWith("https://vibematch-challenge.pages.dev/c?d="))
         val decoded = ChallengeCodec.decodeFromInput(url)
         assertNotNull(decoded)
         assertEquals("سارة", decoded?.creatorName)
@@ -70,5 +70,16 @@ class ExampleRobolectricTest {
         val countdown = WeeklyChallengeTimer.currentCountdown()
         assertTrue(countdown.weekId.contains("-W"))
         assertTrue(countdown.formattedRemainingAr.isNotBlank())
+    }
+    @Test
+    fun `challenge decoder rejects an unknown pack id`() {
+        val payload = ChallengePayload(
+            creatorName = "سارة",
+            pack = VibePack.FRIENDS,
+            answers = listOf(0, 1, 2, 3, 0, 1, 2, 3, 0, 1)
+        )
+        val encoded = ChallengeCodec.encodeToken(payload)
+        val invalid = encoded.replace("friends", "invalid_pack")
+        assertEquals(null, ChallengeCodec.decodeFromInput("https://vibematch-challenge.pages.dev/c?d=$invalid"))
     }
 }

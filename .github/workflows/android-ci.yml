@@ -77,6 +77,21 @@ jobs:
           chmod +x ./gradlew
           ./gradlew --no-daemon --stacktrace assembleRelease
 
+      - name: Verify release APK signature and App Links certificate
+        run: |
+          APK_FILE="$(find app/build/outputs/apk/release -name '*.apk' -print -quit)"
+          test -n "$APK_FILE"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK_FILE" | tee release-signer.txt
+          ACTUAL_FINGERPRINT="$(sed -n 's/.*Signer #1 certificate SHA-256 digest: //p' release-signer.txt | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]' | head -n 1)"
+          EXPECTED_FINGERPRINT="d789529a7ae04ce64b18e77d4046a19d68dee654212627a7adcd5e18420d5032"
+          if [ -z "$ACTUAL_FINGERPRINT" ] || [ "$ACTUAL_FINGERPRINT" != "$EXPECTED_FINGERPRINT" ]; then
+            echo "::error::Release APK signer does not match the Android App Links certificate."
+            exit 1
+          fi
+          echo "Verified Android App Links certificate fingerprint: $ACTUAL_FINGERPRINT"
+
       - name: Upload official signed release APK
         if: env.RELEASE_SIGNING_READY == 'true'
         uses: actions/upload-artifact@v4
@@ -98,6 +113,14 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Set up Node.js for web challenge tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run browser challenge tests
+        run: node --test web/challenge.test.mjs
 
       - name: Run unit tests
         if: success()

@@ -14,7 +14,7 @@ import kotlin.math.roundToInt
 object ChallengeCodec {
 
     private const val CODE_PREFIX = "VM1-"
-    private const val SHARE_BASE_URL = "vibematch://challenge?d="
+    private const val SHARE_BASE_URL = "https://vibematch-challenge.pages.dev/c?d="
 
     fun encodeToken(payload: ChallengePayload): String {
         val json = JSONObject().apply {
@@ -58,9 +58,10 @@ object ChallengeCodec {
                     add(answersJson.getInt(i))
                 }
             }
-            val pack = VibePack.fromId(packId)
+            val pack = VibePack.entries.firstOrNull { it.id == packId } ?: return null
             val expectedCount = VibePackRepository.getQuestions(pack).size
-            if (name.isEmpty() || answers.size != expectedCount) return null
+            if (name.isEmpty() || name.length > 50 || answers.size != expectedCount) return null
+            if (answers.any { it !in 0..3 }) return null
             ChallengePayload(creatorName = name, pack = pack, answers = answers)
         }.getOrNull()
     }
