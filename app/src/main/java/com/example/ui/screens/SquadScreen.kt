@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.Login
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Groups
@@ -73,24 +72,10 @@ import com.example.ui.theme.TextLight
 import com.example.ui.theme.TextMutedLight
 import com.example.ui.theme.VioletPrimary
 import com.example.ui.theme.VioletSoft
-import com.google.firebase.auth.FirebaseUser
 
 @Composable
 fun SquadScreen(
-    currentUser: FirebaseUser?,
-    isSigningIn: Boolean,
-    authError: String?,
-    squadRooms: List<SquadRoom>,
-    activeRoom: SquadRoom?,
-    isSquadLoading: Boolean,
     squadError: String?,
-    onGoogleSignIn: () -> Unit,
-    onJoinRoomByCode: (String) -> Unit,
-    onSelectRoom: (SquadRoom) -> Unit,
-    onPlayRoom: (SquadRoom) -> Unit,
-    onCopyInvite: (String) -> Unit,
-    onShareInvite: (SquadRoom, String) -> Unit,
-    onStartNewQuizForSquad: () -> Unit,
     onBack: () -> Unit
 ) {
     BackHandler(onBack = onBack)
@@ -141,103 +126,38 @@ fun SquadScreen(
                 }
             }
 
-            if (currentUser == null) {
-                SquadAuthGateCard(
-                    isSigningIn = isSigningIn,
-                    authError = authError,
-                    onGoogleSignIn = onGoogleSignIn
-                )
-            } else {
-                key(currentUser.uid) {
-                    SquadAuthenticatedContent(
-                        uid = currentUser.uid,
-                        squadRooms = squadRooms,
-                        activeRoom = activeRoom,
-                        isSquadLoading = isSquadLoading,
-                        squadError = squadError,
-                        onJoinRoomByCode = onJoinRoomByCode,
-                        onSelectRoom = onSelectRoom,
-                        onPlayRoom = onPlayRoom,
-                        onCopyInvite = onCopyInvite,
-                        onShareInvite = onShareInvite,
-                        onStartNewQuizForSquad = onStartNewQuizForSquad
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SquadAuthGateCard(
-    isSigningIn: Boolean,
-    authError: String?,
-    onGoogleSignIn: () -> Unit
-) {
-    Surface(
-        shape = RoundedCornerShape(26.dp),
-        color = PorcelainCard,
-        tonalElevation = 4.dp,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(22.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(64.dp)
-                    .clip(CircleShape)
-                    .background(VioletSoft),
-                contentAlignment = Alignment.Center
+            Surface(
+                shape = RoundedCornerShape(26.dp),
+                color = PorcelainCard,
+                tonalElevation = 4.dp,
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.Groups,
-                    contentDescription = null,
-                    tint = VioletPrimary,
-                    modifier = Modifier.size(34.dp)
-                )
-            }
-
-            Text(
-                text = "سجّل بحساب Google لفتح غرف الشلة",
-                style = MaterialTheme.typography.headlineSmall,
-                color = InkDark,
-                fontWeight = FontWeight.Bold
-            )
-
-            Text(
-                text = "تُحفظ غرف الشلة ولوحة الترتيب المباشرة ومزامنة باقاتك الخاصة بأمان عبر حساب Google.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = InkMuted
-            )
-
-            if (authError != null) {
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = CoralPop.copy(alpha = 0.14f),
-                    border = BorderStroke(1.dp, CoralPop),
-                    modifier = Modifier.fillMaxWidth()
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(22.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Groups,
+                        contentDescription = null,
+                        tint = VioletPrimary,
+                        modifier = Modifier.size(38.dp)
+                    )
                     Text(
-                        text = authError,
+                        text = "العب وشارك دون تسجيل دخول",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = InkDark,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "تم إلغاء الحسابات وتسجيل الدخول. غرف الشلة السحابية غير متاحة حاليًا، لكن يمكنك إنشاء تحدٍ ومشاركته مع أصدقائك عبر الرابط دون حساب.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = CoralPop,
-                        modifier = Modifier.padding(12.dp)
+                        color = InkMuted
                     )
                 }
             }
-
-            VibePrimaryButton(
-                text = if (isSigningIn) "جاري تسجيل الدخول..." else "تسجيل الدخول عبر Google",
-                icon = Icons.AutoMirrored.Rounded.Login,
-                enabled = !isSigningIn,
-                onClick = onGoogleSignIn,
-                modifier = Modifier.testTag("squad_google_signin_button")
-            )
         }
     }
 }
