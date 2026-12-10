@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,18 +37,23 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.example.model.ChallengePayload
+import com.example.model.QuizPlayMode
 import com.example.ui.components.VibePrimaryButton
 import com.example.ui.components.VibeScreenScaffold
-import com.example.ui.theme.AmberSoft
-import com.example.ui.theme.CoralContrast
-import com.example.ui.theme.EmeraldSoft
-import com.example.ui.theme.EmeraldVibrant
-import com.example.ui.theme.ForestElevated
-import com.example.ui.theme.InkPrimary
-import com.example.ui.theme.InkSecondary
-import com.example.ui.theme.TextOnDark
-import com.example.ui.theme.WarmBorder
-import com.example.ui.theme.WarmOffWhite
+import com.example.ui.theme.CoralPop
+import com.example.ui.theme.GoldSoft
+import com.example.ui.theme.InkDark
+import com.example.ui.theme.InkMuted
+import com.example.ui.theme.MidnightBorder
+import com.example.ui.theme.MidnightSurface
+import com.example.ui.theme.MintBright
+import com.example.ui.theme.PorcelainBorder
+import com.example.ui.theme.PorcelainCard
+import com.example.ui.theme.PorcelainMuted
+import com.example.ui.theme.SolarGold
+import com.example.ui.theme.TextLight
+import com.example.ui.theme.VioletPrimary
+import com.example.ui.theme.VioletSoft
 
 @Composable
 fun PartnerJoinScreen(
@@ -55,12 +61,17 @@ fun PartnerJoinScreen(
     partnerName: String,
     nameError: String?,
     isSimulationMode: Boolean,
+    selectedPlayMode: QuizPlayMode,
+    onSelectPlayMode: (QuizPlayMode) -> Unit,
     onPartnerNameChanged: (String) -> Unit,
     onStartPartnerQuiz: () -> Unit,
     onBack: () -> Unit
 ) {
     val focusManager = LocalFocusManager.current
     val scrollState = rememberScrollState()
+    val packTitle = challenge.customPackTitle?.takeIf { it.isNotBlank() } ?: challenge.pack.titleAr
+    val packEmoji = challenge.customPackEmoji?.takeIf { it.isNotBlank() } ?: challenge.pack.emoji
+    val qCount = challenge.customQuestions.ifEmpty { null }?.size ?: challenge.answers.size
 
     BackHandler(onBack = onBack)
 
@@ -86,14 +97,15 @@ fun PartnerJoinScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                         contentDescription = "رجوع",
-                        tint = TextOnDark
+                        tint = TextLight
                     )
                 }
 
                 if (isSimulationMode) {
                     Surface(
                         shape = RoundedCornerShape(99.dp),
-                        color = AmberSoft
+                        color = GoldSoft,
+                        border = BorderStroke(1.dp, SolarGold)
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
@@ -103,12 +115,12 @@ fun PartnerJoinScreen(
                             Icon(
                                 imageVector = Icons.Rounded.Science,
                                 contentDescription = null,
-                                tint = InkPrimary
+                                tint = InkDark
                             )
                             Text(
                                 text = "وضع المحاكاة (الطرف الثاني)",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = InkPrimary,
+                                color = InkDark,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -118,7 +130,7 @@ fun PartnerJoinScreen(
 
             Surface(
                 shape = RoundedCornerShape(26.dp),
-                color = WarmOffWhite,
+                color = PorcelainCard,
                 tonalElevation = 4.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -126,16 +138,16 @@ fun PartnerJoinScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(22.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     Surface(
                         shape = RoundedCornerShape(99.dp),
-                        color = EmeraldSoft
+                        color = VioletSoft
                     ) {
                         Text(
-                            text = "${challenge.pack.emoji} ${challenge.pack.titleAr}",
+                            text = "$packEmoji $packTitle",
                             style = MaterialTheme.typography.labelLarge,
-                            color = EmeraldVibrant,
+                            color = VioletPrimary,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
                         )
                     }
@@ -143,22 +155,61 @@ fun PartnerJoinScreen(
                     Text(
                         text = "${challenge.creatorName} يتحداك في تطابق الأجواء!",
                         style = MaterialTheme.typography.headlineLarge,
-                        color = InkPrimary
+                        color = InkDark
                     )
 
                     Text(
-                        text = "أجب عن نفس الـ 10 أسئلة بصراحة لنحسب نسبة الكيمياء بينك وبين ${challenge.creatorName} ونطلع بطاقة النتيجة.",
+                        text = if (selectedPlayMode == QuizPlayMode.GUESS_CREATOR) {
+                            "التحدي العكسي: حاول تتوقع كيف جاوب ${challenge.creatorName} على هذه الـ $qCount أسئلة واثبت إنك تعرفه صح!"
+                        } else {
+                            "أجب عن نفس الـ $qCount أسئلة بصراحة لنحسب نسبة الكيمياء بينك وبين ${challenge.creatorName} ونطلع بطاقة النتيجة."
+                        },
                         style = MaterialTheme.typography.bodyLarge,
-                        color = InkSecondary
+                        color = InkMuted
                     )
 
-                    Spacer(modifier = Modifier.height(4.dp))
+                    // Play Mode Toggle (Normal vs Reverse Guess-My-Vibe Mode)
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "اختر طريقة اللعب:",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = InkDark,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            PlayModeChoiceCard(
+                                emoji = "🤝",
+                                title = "توافق الأجواء",
+                                subtitle = "جاوب بذوقك",
+                                selected = selectedPlayMode == QuizPlayMode.NORMAL,
+                                onClick = { onSelectPlayMode(QuizPlayMode.NORMAL) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("mode_normal_card")
+                            )
+                            PlayModeChoiceCard(
+                                emoji = "🔮",
+                                title = "التحدي العكسي",
+                                subtitle = "خمّن إجاباته (+40)",
+                                selected = selectedPlayMode == QuizPlayMode.GUESS_CREATOR,
+                                onClick = { onSelectPlayMode(QuizPlayMode.GUESS_CREATOR) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("mode_guess_card")
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(2.dp))
 
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
                             text = "اسمك أو لقبك (الطرف الثاني)",
                             style = MaterialTheme.typography.titleMedium,
-                            color = InkPrimary,
+                            color = InkDark,
                             fontWeight = FontWeight.Bold
                         )
 
@@ -170,14 +221,14 @@ fun PartnerJoinScreen(
                             placeholder = {
                                 Text(
                                     text = "اكتب اسمك هنا...",
-                                    color = InkSecondary.copy(alpha = 0.7f)
+                                    color = InkMuted.copy(alpha = 0.7f)
                                 )
                             },
                             leadingIcon = {
                                 Icon(
                                     imageVector = Icons.Rounded.Person,
                                     contentDescription = null,
-                                    tint = EmeraldVibrant
+                                    tint = VioletPrimary
                                 )
                             },
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
@@ -189,11 +240,11 @@ fun PartnerJoinScreen(
                             ),
                             shape = RoundedCornerShape(16.dp),
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = EmeraldVibrant,
-                                unfocusedBorderColor = WarmBorder,
-                                errorBorderColor = CoralContrast,
-                                focusedTextColor = InkPrimary,
-                                unfocusedTextColor = InkPrimary,
+                                focusedBorderColor = VioletPrimary,
+                                unfocusedBorderColor = PorcelainBorder,
+                                errorBorderColor = CoralPop,
+                                focusedTextColor = InkDark,
+                                unfocusedTextColor = InkDark,
                                 focusedContainerColor = Color.White,
                                 unfocusedContainerColor = Color.White
                             ),
@@ -206,13 +257,17 @@ fun PartnerJoinScreen(
                             Text(
                                 text = nameError,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = CoralContrast
+                                color = CoralPop
                             )
                         }
                     }
 
                     VibePrimaryButton(
-                        text = "ابدأ الأسئلة وقارن النتيجة",
+                        text = if (selectedPlayMode == QuizPlayMode.GUESS_CREATOR) {
+                            "ابدأ التخمين وتحدّ ${challenge.creatorName} 🔮"
+                        } else {
+                            "ابدأ الأسئلة وقارن النتيجة"
+                        },
                         icon = Icons.Rounded.Bolt,
                         onClick = {
                             focusManager.clearFocus()
@@ -225,16 +280,54 @@ fun PartnerJoinScreen(
 
             Surface(
                 shape = RoundedCornerShape(18.dp),
-                color = ForestElevated,
+                color = MidnightSurface,
+                border = BorderStroke(1.dp, MidnightBorder),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = "تلميح: كل إجابات ${challenge.creatorName} مخفية الآن ولن تظهر إلا بعد ما تخلص الأسئلة العشرة!",
+                    text = "💡 تلميح: كل إجابات ${challenge.creatorName} مخفية الآن ولن تظهر إلا بعد ما تخلص الأسئلة!",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextOnDark,
+                    color = MintBright,
                     modifier = Modifier.padding(16.dp)
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun PlayModeChoiceCard(
+    emoji: String,
+    title: String,
+    subtitle: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = if (selected) VioletSoft else PorcelainMuted,
+        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) VioletPrimary else PorcelainBorder),
+        onClick = onClick,
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(text = emoji, style = MaterialTheme.typography.titleLarge)
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelLarge,
+                color = InkDark,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = if (selected) VioletPrimary else InkMuted
+            )
         }
     }
 }

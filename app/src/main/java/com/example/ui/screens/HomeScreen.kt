@@ -11,6 +11,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -29,6 +31,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -40,6 +43,7 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Stars
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Casino
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.GridView
@@ -48,7 +52,6 @@ import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Stars
 import androidx.compose.material.icons.rounded.SwapHoriz
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -63,45 +66,60 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import com.example.R
 import com.example.data.PlayerStatsSnapshot
+import com.example.model.CustomPackData
+import com.example.model.VibeAvatar
 import com.example.model.VibePack
+import com.example.model.VibeRankCalculator
+import com.example.ui.components.JoinChallengeDialog
 import com.example.ui.components.VibePrimaryButton
 import com.example.ui.components.VibeSecondaryButton
 import com.example.ui.components.VibeTopBar
-import com.example.ui.theme.AmberHighlight
-import com.example.ui.theme.CoralContrast
-import com.example.ui.theme.EmeraldBright
-import com.example.ui.theme.EmeraldSoft
-import com.example.ui.theme.EmeraldVibrant
-import com.example.ui.theme.ForestDark
-import com.example.ui.theme.ForestDeep
-import com.example.ui.theme.ForestElevated
-import com.example.ui.theme.InkPrimary
-import com.example.ui.theme.InkSecondary
-import com.example.ui.theme.TextMutedOnDark
-import com.example.ui.theme.TextOnDark
-import com.example.ui.theme.WarmBorder
-import com.example.ui.theme.WarmOffWhite
+import com.example.ui.theme.CoralPop
+import com.example.ui.theme.InkDark
+import com.example.ui.theme.InkMuted
+import com.example.ui.theme.MidnightBase
+import com.example.ui.theme.MidnightBorder
+import com.example.ui.theme.MidnightDeep
+import com.example.ui.theme.MidnightSurface
+import com.example.ui.theme.MintBright
+import com.example.ui.theme.PorcelainBorder
+import com.example.ui.theme.PorcelainCard
+import com.example.ui.theme.PorcelainMuted
+import com.example.ui.theme.SolarGold
+import com.example.ui.theme.TextLight
+import com.example.ui.theme.TextMutedLight
+import com.example.ui.theme.VioletBright
+import com.example.ui.theme.VioletPrimary
+import com.example.ui.theme.VioletSoft
 import com.example.util.WeeklyCountdown
 import com.example.util.rememberReducedMotion
 import com.example.viewmodel.MainTab
+import com.google.firebase.auth.FirebaseUser
 
 @Composable
 fun HomeScreen(
@@ -109,18 +127,35 @@ fun HomeScreen(
     playerName: String,
     nameError: String?,
     selectedPack: VibePack,
+    selectedCustomPack: CustomPackData?,
+    timedModeEnabled: Boolean,
     stats: PlayerStatsSnapshot,
     weeklyCountdown: WeeklyCountdown,
     showJoinDialog: Boolean,
     joinInput: String,
     joinError: String?,
+    currentUser: FirebaseUser?,
+    isSigningIn: Boolean,
+    authError: String?,
+    cloudSyncMessage: String?,
     onSelectTab: (MainTab) -> Unit,
     onNameChanged: (String) -> Unit,
+    onSelectAvatar: (VibeAvatar) -> Unit,
     onSelectPack: (VibePack) -> Unit,
+    onSelectCustomPack: (CustomPackData) -> Unit,
+    onDeleteCustomPack: (String) -> Unit,
+    onOpenCustomPackBuilder: () -> Unit,
+    onOpenSquad: () -> Unit,
+    onToggleTimedMode: () -> Unit,
+    onPickRandomPack: () -> Unit,
     onStartChallenge: () -> Unit,
     onStartWeeklyChallenge: () -> Unit,
+    onRevisitStart: () -> Unit,
     onToggleMute: () -> Unit,
     onResetStats: () -> Unit,
+    onGoogleSignIn: () -> Unit,
+    onGoogleSignOut: () -> Unit,
+    onSyncCloudNow: () -> Unit,
     onOpenJoinDialog: () -> Unit,
     onDismissJoinDialog: () -> Unit,
     onJoinInputChanged: (String) -> Unit,
@@ -137,7 +172,7 @@ fun HomeScreen(
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(ForestDeep, ForestDark, Color(0xFF102A24))
+                    colors = listOf(MidnightDeep, MidnightBase, Color(0xFF1A163A))
                 )
             )
     ) {
@@ -182,7 +217,8 @@ fun HomeScreen(
                         VibeTopBar(
                             stats = stats,
                             onOpenStats = { onSelectTab(MainTab.BADGES) },
-                            onToggleMute = onToggleMute
+                            onToggleMute = onToggleMute,
+                            onLogoClick = onRevisitStart
                         )
 
                         AnimatedContent(
@@ -203,18 +239,34 @@ fun HomeScreen(
                                     playerName = playerName,
                                     nameError = nameError,
                                     selectedPack = selectedPack,
+                                    selectedCustomPack = selectedCustomPack,
+                                    timedModeEnabled = timedModeEnabled,
+                                    stats = stats,
                                     weeklyCountdown = weeklyCountdown,
                                     onNameChanged = onNameChanged,
+                                    onSelectAvatar = onSelectAvatar,
                                     onBrowsePacks = { onSelectTab(MainTab.PACKS) },
+                                    onPickRandomPack = onPickRandomPack,
+                                    onToggleTimedMode = onToggleTimedMode,
                                     onOpenWeekly = { onSelectTab(MainTab.WEEKLY) },
+                                    onOpenSquad = onOpenSquad,
+                                    onOpenCustomPackBuilder = onOpenCustomPackBuilder,
                                     onStartChallenge = onStartChallenge,
                                     onOpenJoinDialog = onOpenJoinDialog
                                 )
 
                                 MainTab.PACKS -> PacksDestination(
                                     selectedPack = selectedPack,
+                                    selectedCustomPack = selectedCustomPack,
+                                    customPacks = stats.customPacks,
+                                    timedModeEnabled = timedModeEnabled,
                                     playerName = playerName,
                                     onSelectPack = onSelectPack,
+                                    onSelectCustomPack = onSelectCustomPack,
+                                    onDeleteCustomPack = onDeleteCustomPack,
+                                    onOpenCustomPackBuilder = onOpenCustomPackBuilder,
+                                    onToggleTimedMode = onToggleTimedMode,
+                                    onPickRandomPack = onPickRandomPack,
                                     onStartWithPack = onStartChallenge
                                 )
 
@@ -226,6 +278,14 @@ fun HomeScreen(
 
                                 MainTab.BADGES -> BadgesDestination(
                                     stats = stats,
+                                    currentUser = currentUser,
+                                    isSigningIn = isSigningIn,
+                                    authError = authError,
+                                    cloudSyncMessage = cloudSyncMessage,
+                                    onGoogleSignIn = onGoogleSignIn,
+                                    onGoogleSignOut = onGoogleSignOut,
+                                    onSyncCloudNow = onSyncCloudNow,
+                                    onSelectAvatar = onSelectAvatar,
                                     onResetStats = onResetStats
                                 )
                             }
@@ -237,74 +297,12 @@ fun HomeScreen(
     }
 
     if (showJoinDialog) {
-        AlertDialog(
-            onDismissRequest = onDismissJoinDialog,
-            containerColor = WarmOffWhite,
-            titleContentColor = InkPrimary,
-            textContentColor = InkSecondary,
-            title = {
-                Text(
-                    text = "افتح رابط أو كود التحدي",
-                    style = MaterialTheme.typography.headlineMedium
-                )
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        text = "الصق رابط التحدي أو الكود الذي وصلك من صديقك أو شريكك لتبدأ المقارنة فوراً.",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    OutlinedTextField(
-                        value = joinInput,
-                        onValueChange = onJoinInputChanged,
-                        isError = joinError != null,
-                        placeholder = {
-                            Text("https://vibematch.app/c?d=... أو VM1-...")
-                        },
-                        maxLines = 3,
-                        shape = RoundedCornerShape(14.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = EmeraldVibrant,
-                            unfocusedBorderColor = WarmBorder,
-                            errorBorderColor = CoralContrast,
-                            focusedTextColor = InkPrimary,
-                            unfocusedTextColor = InkPrimary
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("join_code_input")
-                    )
-                    if (joinError != null) {
-                        Text(
-                            text = joinError,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = CoralContrast,
-                            textAlign = TextAlign.Start
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = onSubmitJoinInput,
-                    modifier = Modifier.testTag("submit_join_code_button")
-                ) {
-                    Text(
-                        text = "فتح التحدي",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = EmeraldVibrant
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = onDismissJoinDialog) {
-                    Text(
-                        text = "إلغاء",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = InkSecondary
-                    )
-                }
-            }
+        JoinChallengeDialog(
+            joinInput = joinInput,
+            joinError = joinError,
+            onJoinInputChanged = onJoinInputChanged,
+            onSubmit = onSubmitJoinInput,
+            onDismiss = onDismissJoinDialog
         )
     }
 }
@@ -314,32 +312,54 @@ private fun HomeStartDestination(
     playerName: String,
     nameError: String?,
     selectedPack: VibePack,
+    selectedCustomPack: CustomPackData?,
+    timedModeEnabled: Boolean,
+    stats: PlayerStatsSnapshot,
     weeklyCountdown: WeeklyCountdown,
     onNameChanged: (String) -> Unit,
+    onSelectAvatar: (VibeAvatar) -> Unit,
     onBrowsePacks: () -> Unit,
+    onPickRandomPack: () -> Unit,
+    onToggleTimedMode: () -> Unit,
     onOpenWeekly: () -> Unit,
+    onOpenSquad: () -> Unit,
+    onOpenCustomPackBuilder: () -> Unit,
     onStartChallenge: () -> Unit,
     onOpenJoinDialog: () -> Unit
 ) {
     val focusManager = LocalFocusManager.current
+    val context = LocalContext.current
     val scrollState = rememberScrollState()
+    val rank = VibeRankCalculator.forPoints(stats.points)
+    val heroRequest = remember(context) {
+        ImageRequest.Builder(context)
+            .data(R.drawable.img_vibe_hero)
+            .crossfade(false)
+            .build()
+    }
+    val logoRequest = remember(context) {
+        ImageRequest.Builder(context)
+            .data(R.drawable.img_launcher_art)
+            .crossfade(false)
+            .build()
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(scrollState)
             .padding(vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Concise Welcome Hero Banner
+        // Vivid Hero Banner
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(26.dp))
-                .background(ForestDeep)
+                .background(MidnightDeep)
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.img_vibe_hero),
+            AsyncImage(
+                model = heroRequest,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.matchParentSize()
@@ -350,8 +370,8 @@ private fun HomeStartDestination(
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                ForestDeep.copy(alpha = 0.58f),
-                                ForestDark.copy(alpha = 0.92f)
+                                MidnightDeep.copy(alpha = 0.42f),
+                                MidnightBase.copy(alpha = 0.88f)
                             )
                         )
                     )
@@ -370,18 +390,18 @@ private fun HomeStartDestination(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(18.dp),
-                        color = ForestDeep,
+                        color = MidnightDeep,
                         tonalElevation = 4.dp,
                         modifier = Modifier
-                            .size(64.dp)
+                            .size(62.dp)
                             .testTag("welcome_logo")
                     ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.img_launcher_art),
+                        AsyncImage(
+                            model = logoRequest,
                             contentDescription = "شعار تطبيق تطابق الأجواء",
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
-                                .size(64.dp)
+                                .size(62.dp)
                                 .clip(RoundedCornerShape(18.dp))
                         )
                     }
@@ -389,7 +409,7 @@ private fun HomeStartDestination(
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Surface(
                             shape = RoundedCornerShape(99.dp),
-                            color = EmeraldVibrant.copy(alpha = 0.35f)
+                            color = VioletPrimary.copy(alpha = 0.35f)
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
@@ -398,14 +418,14 @@ private fun HomeStartDestination(
                                 Icon(
                                     imageVector = Icons.Rounded.AutoAwesome,
                                     contentDescription = null,
-                                    tint = EmeraldBright,
+                                    tint = MintBright,
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Spacer(modifier = Modifier.width(5.dp))
                                 Text(
-                                    text = "Vibe Match • نفس الموجة",
+                                    text = "${rank.emoji} ${rank.titleAr} • 🔥 ${stats.dailyStreak} يوم",
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = TextOnDark
+                                    color = TextLight
                                 )
                             }
                         }
@@ -413,7 +433,7 @@ private fun HomeStartDestination(
                         Text(
                             text = stringResource(id = R.string.app_name),
                             style = MaterialTheme.typography.displayMedium,
-                            color = TextOnDark,
+                            color = TextLight,
                             fontWeight = FontWeight.ExtraBold
                         )
                     }
@@ -422,24 +442,15 @@ private fun HomeStartDestination(
                 Text(
                     text = stringResource(id = R.string.hero_hook),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextMutedOnDark
+                    color = TextMutedLight
                 )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    WelcomeHighlightChip(text = "⏱️ 60 ثانية", modifier = Modifier.weight(1f))
-                    WelcomeHighlightChip(text = "🎯 10 أسئلة", modifier = Modifier.weight(1f))
-                    WelcomeHighlightChip(text = "🖼️ بطاقة PNG", modifier = Modifier.weight(1f))
-                }
             }
         }
 
-        // Focused Quick Setup Card
+        // Porcelain Quick Setup Card
         Surface(
             shape = RoundedCornerShape(24.dp),
-            color = WarmOffWhite,
+            color = PorcelainCard,
             tonalElevation = 4.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -449,11 +460,48 @@ private fun HomeStartDestination(
                     .padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
+                // Avatar Picker Strip
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "اختر شخصيتك الرمزية",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = InkDark
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        VibeAvatar.entries.forEach { avatar ->
+                            val selected = avatar.id == stats.selectedAvatarId
+                            Surface(
+                                shape = CircleShape,
+                                color = if (selected) VioletPrimary else PorcelainMuted,
+                                border = if (selected) BorderStroke(2.dp, MintBright) else null,
+                                modifier = Modifier
+                                    .size(46.dp)
+                                    .clip(CircleShape)
+                                    .clickable { onSelectAvatar(avatar) }
+                                    .testTag("avatar_chip_${avatar.id}")
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(
+                                        text = avatar.emoji,
+                                        style = MaterialTheme.typography.titleLarge
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Name Input
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         text = stringResource(id = R.string.enter_name_label),
                         style = MaterialTheme.typography.titleMedium,
-                        color = InkPrimary,
+                        color = InkDark,
                         fontWeight = FontWeight.Bold
                     )
 
@@ -466,14 +514,14 @@ private fun HomeStartDestination(
                             Text(
                                 text = stringResource(id = R.string.enter_name_placeholder),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = InkSecondary.copy(alpha = 0.7f)
+                                color = InkMuted.copy(alpha = 0.75f)
                             )
                         },
                         leadingIcon = {
                             Icon(
                                 imageVector = Icons.Rounded.Person,
                                 contentDescription = null,
-                                tint = EmeraldVibrant
+                                tint = VioletPrimary
                             )
                         },
                         trailingIcon = {
@@ -482,7 +530,7 @@ private fun HomeStartDestination(
                                     Icon(
                                         imageVector = Icons.Rounded.Close,
                                         contentDescription = "مسح الاسم",
-                                        tint = InkSecondary
+                                        tint = InkMuted
                                     )
                                 }
                             }
@@ -493,11 +541,11 @@ private fun HomeStartDestination(
                         ),
                         shape = RoundedCornerShape(16.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = EmeraldVibrant,
-                            unfocusedBorderColor = WarmBorder,
-                            errorBorderColor = CoralContrast,
-                            focusedTextColor = InkPrimary,
-                            unfocusedTextColor = InkPrimary,
+                            focusedBorderColor = VioletPrimary,
+                            unfocusedBorderColor = PorcelainBorder,
+                            errorBorderColor = CoralPop,
+                            focusedTextColor = InkDark,
+                            unfocusedTextColor = InkDark,
                             focusedContainerColor = Color.White,
                             unfocusedContainerColor = Color.White
                         ),
@@ -510,52 +558,151 @@ private fun HomeStartDestination(
                         Text(
                             text = nameError,
                             style = MaterialTheme.typography.labelMedium,
-                            color = CoralContrast
+                            color = CoralPop
                         )
                     }
                 }
 
-                // Active Selected Pack Preview with quick jump to Packs Tab
+                // Active Selected Pack Preview + Randomizer
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = VioletSoft,
+                        border = BorderStroke(1.2.dp, VioletPrimary.copy(alpha = 0.5f)),
+                        onClick = {
+                            focusManager.clearFocus()
+                            onBrowsePacks()
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("selected_pack_shortcut")
+                    ) {
+                        val displayEmoji = if (selectedPack == VibePack.CUSTOM && selectedCustomPack != null) {
+                            selectedCustomPack.emoji
+                        } else {
+                            selectedPack.emoji
+                        }
+                        val displayTitle = if (selectedPack == VibePack.CUSTOM && selectedCustomPack != null) {
+                            selectedCustomPack.title
+                        } else {
+                            selectedPack.titleAr
+                        }
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text(
+                                text = displayEmoji,
+                                style = MaterialTheme.typography.headlineMedium
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = displayTitle,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = InkDark,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "اضغط لتغيير الباقة",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = VioletPrimary
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.Rounded.SwapHoriz,
+                                contentDescription = "تغيير الباقة",
+                                tint = VioletPrimary
+                            )
+                        }
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = CoralPop.copy(alpha = 0.14f),
+                        border = BorderStroke(1.2.dp, CoralPop.copy(alpha = 0.5f)),
+                        onClick = {
+                            focusManager.clearFocus()
+                            onPickRandomPack()
+                        },
+                        modifier = Modifier
+                            .size(width = 62.dp, height = 66.dp)
+                            .testTag("random_pack_button")
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Casino,
+                                contentDescription = "اختيار عشوائي",
+                                tint = CoralPop,
+                                modifier = Modifier.size(22.dp)
+                            )
+                            Text(
+                                text = "عشوائي",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = CoralPop,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+
+                // 5-Second Blitz Timer Mode Toggle
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = EmeraldSoft.copy(alpha = 0.55f),
-                    border = BorderStroke(1.2.dp, EmeraldVibrant.copy(alpha = 0.65f)),
-                    onClick = {
-                        focusManager.clearFocus()
-                        onBrowsePacks()
-                    },
+                    color = if (timedModeEnabled) CoralPop.copy(alpha = 0.12f) else PorcelainMuted,
+                    border = BorderStroke(
+                        1.dp,
+                        if (timedModeEnabled) CoralPop.copy(alpha = 0.6f) else PorcelainBorder
+                    ),
+                    onClick = onToggleTimedMode,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .testTag("selected_pack_shortcut")
+                        .testTag("home_timed_mode_toggle")
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(
-                            text = selectedPack.emoji,
-                            style = MaterialTheme.typography.headlineMedium
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "الباقة المختارة: ${selectedPack.titleAr}",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = InkPrimary,
-                                fontWeight = FontWeight.Bold
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Timer,
+                                contentDescription = null,
+                                tint = if (timedModeEnabled) CoralPop else VioletPrimary
                             )
-                            Text(
-                                text = "اضغط لتبديل الباقة من أصل ${VibePack.standardPacks.size} حزم",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = EmeraldVibrant
-                            )
+                            Column {
+                                Text(
+                                    text = "وضع السرعة (5 ثوانٍ للسؤال ⚡)",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = InkDark,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "+30 نقطة إضافية + شارة سريع البديهة",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = InkMuted
+                                )
+                            }
                         }
-                        Icon(
-                            imageVector = Icons.Rounded.SwapHoriz,
-                            contentDescription = "تغيير الباقة",
-                            tint = EmeraldVibrant
+                        Switch(
+                            checked = timedModeEnabled,
+                            onCheckedChange = { onToggleTimedMode() },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = TextLight,
+                                checkedTrackColor = CoralPop
+                            )
                         )
                     }
                 }
@@ -572,11 +719,89 @@ private fun HomeStartDestination(
             }
         }
 
+        // Squad Challenge & Custom Pack Builder Shortcuts
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MidnightSurface,
+                border = BorderStroke(1.dp, MintBright.copy(alpha = 0.6f)),
+                onClick = onOpenSquad,
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("home_squad_shortcut")
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Groups,
+                        contentDescription = null,
+                        tint = MintBright,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Column {
+                        Text(
+                            text = "تحدي الشلة",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = TextLight,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "لوحة جماعية 👥",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = TextMutedLight
+                        )
+                    }
+                }
+            }
+
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MidnightSurface,
+                border = BorderStroke(1.dp, VioletBright.copy(alpha = 0.6f)),
+                onClick = onOpenCustomPackBuilder,
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("home_custom_pack_shortcut")
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.EditNote,
+                        contentDescription = null,
+                        tint = VioletBright,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Column {
+                        Text(
+                            text = "صمم باقتك",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = TextLight,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "أسئلة خاصة ✍️",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = TextMutedLight
+                        )
+                    }
+                }
+            }
+        }
+
         // Quick shortcut pill to Weekly Challenge Tab
         Surface(
             shape = RoundedCornerShape(16.dp),
-            color = ForestElevated,
-            border = BorderStroke(1.dp, AmberHighlight.copy(alpha = 0.65f)),
+            color = MidnightSurface,
+            border = BorderStroke(1.dp, SolarGold.copy(alpha = 0.7f)),
             onClick = onOpenWeekly,
             modifier = Modifier
                 .fillMaxWidth()
@@ -596,19 +821,19 @@ private fun HomeStartDestination(
                     Icon(
                         imageVector = Icons.Rounded.EmojiEvents,
                         contentDescription = null,
-                        tint = AmberHighlight,
+                        tint = SolarGold,
                         modifier = Modifier.size(20.dp)
                     )
                     Text(
                         text = "تحدي الأسبوع (+120 نقطة)",
                         style = MaterialTheme.typography.labelLarge,
-                        color = TextOnDark
+                        color = TextLight
                     )
                 }
                 Text(
                     text = weeklyCountdown.formattedRemainingAr,
                     style = MaterialTheme.typography.labelMedium,
-                    color = EmeraldBright
+                    color = MintBright
                 )
             }
         }
@@ -622,8 +847,8 @@ private fun HomeStartDestination(
 
         Text(
             text = "${stringResource(id = R.string.developer_credit)}  •  ${stringResource(id = R.string.copyright_notice)}",
-            style = MaterialTheme.typography.labelSmall,
-            color = TextMutedOnDark,
+            style = MaterialTheme.typography.labelMedium,
+            color = TextMutedLight.copy(alpha = 0.8f),
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
@@ -638,8 +863,8 @@ private fun VibeBottomNavBar(
     onSelectTab: (MainTab) -> Unit
 ) {
     NavigationBar(
-        containerColor = ForestDeep,
-        contentColor = TextOnDark,
+        containerColor = MidnightDeep,
+        contentColor = TextLight,
         windowInsets = WindowInsets.navigationBars
     ) {
         MainTab.entries.forEach { tab ->
@@ -661,11 +886,11 @@ private fun VibeBottomNavBar(
                     )
                 },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = ForestDeep,
-                    selectedTextColor = EmeraldBright,
-                    indicatorColor = EmeraldBright,
-                    unselectedIconColor = TextMutedOnDark,
-                    unselectedTextColor = TextMutedOnDark
+                    selectedIconColor = MidnightDeep,
+                    selectedTextColor = MintBright,
+                    indicatorColor = MintBright,
+                    unselectedIconColor = TextMutedLight,
+                    unselectedTextColor = TextMutedLight
                 ),
                 modifier = Modifier.testTag("nav_tab_${tab.name.lowercase()}")
             )
@@ -679,8 +904,8 @@ private fun VibeSideNavRail(
     onSelectTab: (MainTab) -> Unit
 ) {
     NavigationRail(
-        containerColor = ForestDeep,
-        contentColor = TextOnDark,
+        containerColor = MidnightDeep,
+        contentColor = TextLight,
         modifier = Modifier.fillMaxHeight()
     ) {
         Spacer(modifier = Modifier.height(16.dp))
@@ -703,11 +928,11 @@ private fun VibeSideNavRail(
                     )
                 },
                 colors = NavigationRailItemDefaults.colors(
-                    selectedIconColor = ForestDeep,
-                    selectedTextColor = EmeraldBright,
-                    indicatorColor = EmeraldBright,
-                    unselectedIconColor = TextMutedOnDark,
-                    unselectedTextColor = TextMutedOnDark
+                    selectedIconColor = MidnightDeep,
+                    selectedTextColor = MintBright,
+                    indicatorColor = MintBright,
+                    unselectedIconColor = TextMutedLight,
+                    unselectedTextColor = TextMutedLight
                 ),
                 modifier = Modifier.testTag("nav_rail_${tab.name.lowercase()}")
             )
@@ -720,26 +945,4 @@ private fun tabIcon(tab: MainTab, selected: Boolean) = when (tab) {
     MainTab.PACKS -> if (selected) Icons.Rounded.GridView else Icons.Outlined.GridView
     MainTab.WEEKLY -> if (selected) Icons.Rounded.EmojiEvents else Icons.Outlined.EmojiEvents
     MainTab.BADGES -> if (selected) Icons.Rounded.Stars else Icons.Outlined.Stars
-}
-
-@Composable
-private fun WelcomeHighlightChip(
-    text: String,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = ForestElevated.copy(alpha = 0.85f),
-        modifier = modifier
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelMedium,
-            color = TextOnDark,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 7.dp)
-        )
-    }
 }

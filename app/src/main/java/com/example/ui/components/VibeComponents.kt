@@ -47,6 +47,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -63,29 +65,37 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.data.PlayerStatsSnapshot
 import com.example.model.PointsRewardSummary
+import com.example.model.VibeAvatar
 import com.example.model.VibeBadge
 import com.example.model.VibePack
-import com.example.ui.theme.AmberHighlight
-import com.example.ui.theme.AmberSoft
-import com.example.ui.theme.CoralContrast
-import com.example.ui.theme.EmeraldBright
-import com.example.ui.theme.EmeraldSoft
-import com.example.ui.theme.EmeraldVibrant
-import com.example.ui.theme.ForestDark
-import com.example.ui.theme.ForestDeep
-import com.example.ui.theme.ForestElevated
-import com.example.ui.theme.InkPrimary
-import com.example.ui.theme.InkSecondary
-import com.example.ui.theme.TextMutedOnDark
-import com.example.ui.theme.TextOnDark
-import com.example.ui.theme.WarmBorder
-import com.example.ui.theme.WarmOffWhite
-import com.example.ui.theme.WarmSandMuted
+import com.example.ui.theme.CoralPop
+import com.example.ui.theme.GoldSoft
+import com.example.ui.theme.InkDark
+import com.example.ui.theme.InkMuted
+import com.example.ui.theme.MidnightBase
+import com.example.ui.theme.MidnightBorder
+import com.example.ui.theme.MidnightDeep
+import com.example.ui.theme.MidnightSurface
+import com.example.ui.theme.MintAccent
+import com.example.ui.theme.MintBright
+import com.example.ui.theme.MintSoft
+import com.example.ui.theme.PorcelainBorder
+import com.example.ui.theme.PorcelainCard
+import com.example.ui.theme.PorcelainMuted
+import com.example.ui.theme.SolarGold
+import com.example.ui.theme.TextLight
+import com.example.ui.theme.TextMutedLight
+import com.example.ui.theme.VioletBright
+import com.example.ui.theme.VioletPrimary
+import com.example.ui.theme.VioletSoft
 import com.example.util.rememberReducedMotion
 
 @Composable
@@ -98,7 +108,7 @@ fun VibeScreenScaffold(
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(ForestDeep, ForestDark, Color(0xFF102A24))
+                    colors = listOf(MidnightDeep, MidnightBase, Color(0xFF1A163A))
                 )
             )
     ) {
@@ -125,8 +135,11 @@ fun VibeTopBar(
     stats: PlayerStatsSnapshot,
     onOpenStats: () -> Unit,
     onToggleMute: () -> Unit,
+    onLogoClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    val avatar = VibeAvatar.fromId(stats.selectedAvatarId)
+
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -134,58 +147,79 @@ fun VibeTopBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Surface(
-            shape = RoundedCornerShape(99.dp),
-            color = ForestElevated,
-            border = BorderStroke(1.dp, EmeraldVibrant.copy(alpha = 0.55f)),
-            onClick = onOpenStats,
-            modifier = Modifier
-                .minimumInteractiveComponentSize()
-                .testTag("top_stats_button")
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            if (onLogoClick != null) {
+                Surface(
+                    shape = CircleShape,
+                    color = MidnightSurface,
+                    border = BorderStroke(1.dp, MidnightBorder),
+                    onClick = onLogoClick,
+                    modifier = Modifier
+                        .size(44.dp)
+                        .testTag("top_avatar_button")
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(text = avatar.emoji, style = MaterialTheme.typography.titleLarge)
+                    }
+                }
+            }
+
+            Surface(
+                shape = RoundedCornerShape(99.dp),
+                color = MidnightSurface,
+                border = BorderStroke(1.dp, VioletPrimary.copy(alpha = 0.55f)),
+                onClick = onOpenStats,
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .testTag("top_stats_button")
             ) {
                 Row(
+                    modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Star,
-                        contentDescription = null,
-                        tint = AmberHighlight,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Text(
-                        text = "${stats.points} نقطة",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = TextOnDark
-                    )
-                }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Star,
+                            contentDescription = null,
+                            tint = SolarGold,
+                            modifier = Modifier.size(17.dp)
+                        )
+                        Text(
+                            text = "${stats.points} نقطة",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = TextLight
+                        )
+                    }
 
-                Box(
-                    modifier = Modifier
-                        .size(width = 1.dp, height = 16.dp)
-                        .background(TextMutedOnDark.copy(alpha = 0.35f))
-                )
+                    Box(
+                        modifier = Modifier
+                            .size(width = 1.dp, height = 15.dp)
+                            .background(MidnightBorder)
+                    )
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.EmojiEvents,
-                        contentDescription = null,
-                        tint = EmeraldBright,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Text(
-                        text = "${stats.unlockedBadgeIds.size}/${VibeBadge.entries.size}",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = EmeraldBright
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.EmojiEvents,
+                            contentDescription = null,
+                            tint = MintBright,
+                            modifier = Modifier.size(17.dp)
+                        )
+                        Text(
+                            text = "${stats.unlockedBadgeIds.size}/${VibeBadge.entries.size}",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MintBright
+                        )
+                    }
                 }
             }
         }
@@ -208,7 +242,7 @@ fun SoundMuteIconButton(
         modifier = modifier
             .minimumInteractiveComponentSize()
             .clip(CircleShape)
-            .background(if (isMuted) CoralContrast.copy(alpha = 0.25f) else ForestElevated)
+            .background(if (isMuted) CoralPop.copy(alpha = 0.25f) else MidnightSurface)
             .testTag("sound_mute_toggle")
     ) {
         Icon(
@@ -218,7 +252,7 @@ fun SoundMuteIconButton(
                 Icons.AutoMirrored.Rounded.VolumeUp
             },
             contentDescription = if (isMuted) "تشغيل المؤثرات الصوتية" else "كتم المؤثرات الصوتية",
-            tint = if (isMuted) CoralContrast else TextOnDark
+            tint = if (isMuted) CoralPop else TextLight
         )
     }
 }
@@ -230,10 +264,11 @@ fun VibePrimaryButton(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     enabled: Boolean = true,
-    containerColor: Color = EmeraldVibrant,
-    contentColor: Color = WarmOffWhite
+    containerColor: Color = VioletPrimary,
+    contentColor: Color = TextLight
 ) {
     val reducedMotion = rememberReducedMotion()
+    val haptic = LocalHapticFeedback.current
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -243,7 +278,10 @@ fun VibePrimaryButton(
     )
 
     Button(
-        onClick = onClick,
+        onClick = {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onClick()
+        },
         enabled = enabled,
         interactionSource = interactionSource,
         shape = RoundedCornerShape(18.dp),
@@ -280,8 +318,8 @@ fun VibeSecondaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
-    borderColor: Color = TextMutedOnDark.copy(alpha = 0.45f),
-    contentColor: Color = TextOnDark
+    borderColor: Color = MidnightBorder,
+    contentColor: Color = TextLight
 ) {
     OutlinedButton(
         onClick = onClick,
@@ -316,16 +354,17 @@ fun VibePackCard(
     modifier: Modifier = Modifier
 ) {
     val reducedMotion = rememberReducedMotion()
+    val haptic = LocalHapticFeedback.current
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
 
     val borderColor by animateColorAsState(
-        targetValue = if (selected) EmeraldVibrant else WarmBorder,
+        targetValue = if (selected) VioletPrimary else PorcelainBorder,
         animationSpec = if (reducedMotion) snap() else spring(),
         label = "pack_border"
     )
     val bgColor by animateColorAsState(
-        targetValue = if (selected) EmeraldSoft.copy(alpha = 0.55f) else WarmOffWhite,
+        targetValue = if (selected) VioletSoft else PorcelainCard,
         animationSpec = if (reducedMotion) snap() else spring(),
         label = "pack_bg"
     )
@@ -341,12 +380,13 @@ fun VibePackCard(
     )
 
     val badgeBg = when (pack.badgeAr) {
-        "جديد" -> CoralContrast
-        else -> if (selected) EmeraldVibrant else ForestDark.copy(alpha = 0.1f)
+        "جديد" -> CoralPop
+        "للأزواج والمخطوبين" -> VioletPrimary
+        else -> if (selected) VioletPrimary else PorcelainMuted
     }
     val badgeText = when (pack.badgeAr) {
-        "جديد" -> WarmOffWhite
-        else -> if (selected) WarmOffWhite else InkSecondary
+        "جديد", "للأزواج والمخطوبين" -> TextLight
+        else -> if (selected) TextLight else InkMuted
     }
 
     Surface(
@@ -360,7 +400,10 @@ fun VibePackCard(
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
-                onClick = onClick
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onClick()
+                }
             )
             .testTag("pack_card_${pack.id}")
     ) {
@@ -372,9 +415,9 @@ fun VibePackCard(
         ) {
             Box(
                 modifier = Modifier
-                    .size(46.dp)
+                    .size(48.dp)
                     .clip(RoundedCornerShape(14.dp))
-                    .background(if (selected) EmeraldVibrant else ForestDark.copy(alpha = 0.08f)),
+                    .background(if (selected) VioletPrimary else PorcelainMuted),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -393,7 +436,7 @@ fun VibePackCard(
                     Text(
                         text = pack.titleAr,
                         style = MaterialTheme.typography.titleMedium,
-                        color = InkPrimary,
+                        color = InkDark,
                         fontWeight = FontWeight.Bold
                     )
                     Surface(
@@ -412,7 +455,7 @@ fun VibePackCard(
                 Text(
                     text = pack.subtitleAr,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = InkSecondary
+                    color = InkMuted
                 )
             }
 
@@ -422,7 +465,7 @@ fun VibePackCard(
                 Icon(
                     imageVector = Icons.Rounded.CheckCircle,
                     contentDescription = "مختار",
-                    tint = EmeraldVibrant,
+                    tint = VioletPrimary,
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -462,24 +505,25 @@ fun VibeProgressHeader(
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
                     .clip(CircleShape)
-                    .background(ForestElevated)
+                    .background(MidnightSurface)
                     .testTag("header_back_button")
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = "رجوع",
-                    tint = TextOnDark
+                    tint = TextLight
                 )
             }
 
             Surface(
                 shape = RoundedCornerShape(99.dp),
-                color = ForestElevated
+                color = MidnightSurface,
+                border = BorderStroke(1.dp, MidnightBorder)
             ) {
                 Text(
                     text = packTitle,
                     style = MaterialTheme.typography.labelMedium,
-                    color = TextOnDark,
+                    color = TextLight,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                 )
             }
@@ -490,12 +534,12 @@ fun VibeProgressHeader(
             ) {
                 Surface(
                     shape = RoundedCornerShape(99.dp),
-                    color = EmeraldVibrant.copy(alpha = 0.25f)
+                    color = VioletPrimary.copy(alpha = 0.25f)
                 ) {
                     Text(
                         text = "$currentStep / $totalSteps",
                         style = MaterialTheme.typography.labelLarge,
-                        color = EmeraldBright,
+                        color = MintBright,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                     )
                 }
@@ -513,10 +557,10 @@ fun VibeProgressHeader(
             progress = { progress },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(8.dp)
+                .height(9.dp)
                 .clip(RoundedCornerShape(99.dp)),
-            color = EmeraldBright,
-            trackColor = ForestElevated,
+            color = MintBright,
+            trackColor = MidnightSurface,
             strokeCap = StrokeCap.Round
         )
     }
@@ -532,8 +576,8 @@ fun RewardEarnedBanner(
 
     Surface(
         shape = RoundedCornerShape(22.dp),
-        color = AmberSoft,
-        border = BorderStroke(1.5.dp, AmberHighlight),
+        color = GoldSoft,
+        border = BorderStroke(1.5.dp, SolarGold),
         modifier = modifier
             .fillMaxWidth()
             .testTag("reward_earned_banner")
@@ -556,24 +600,24 @@ fun RewardEarnedBanner(
                     Icon(
                         imageVector = Icons.Rounded.Star,
                         contentDescription = null,
-                        tint = AmberHighlight
+                        tint = SolarGold
                     )
                     Text(
                         text = "حصلت على +${reward.addedPoints} نقطة!",
                         style = MaterialTheme.typography.titleMedium,
-                        color = ForestDark,
+                        color = InkDark,
                         fontWeight = FontWeight.ExtraBold
                     )
                 }
 
                 Surface(
                     shape = RoundedCornerShape(99.dp),
-                    color = ForestDark
+                    color = MidnightBase
                 ) {
                     Text(
                         text = "رصيدك: $totalPoints",
                         style = MaterialTheme.typography.labelMedium,
-                        color = WarmOffWhite,
+                        color = TextLight,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     )
                 }
@@ -583,7 +627,7 @@ fun RewardEarnedBanner(
                 Text(
                     text = "• $line",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = InkPrimary
+                    color = InkDark
                 )
             }
 
@@ -592,7 +636,7 @@ fun RewardEarnedBanner(
                 Text(
                     text = "شارات جديدة مفتوحة:",
                     style = MaterialTheme.typography.labelLarge,
-                    color = EmeraldVibrant
+                    color = VioletPrimary
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -601,13 +645,13 @@ fun RewardEarnedBanner(
                     reward.newlyUnlockedBadges.forEach { badge ->
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = WarmOffWhite,
-                            border = BorderStroke(1.dp, EmeraldVibrant)
+                            color = PorcelainCard,
+                            border = BorderStroke(1.dp, VioletPrimary)
                         ) {
                             Text(
                                 text = "${badge.emoji} ${badge.titleAr}",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = ForestDark,
+                                color = InkDark,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                             )
@@ -620,6 +664,85 @@ fun RewardEarnedBanner(
 }
 
 @Composable
+fun JoinChallengeDialog(
+    joinInput: String,
+    joinError: String?,
+    onJoinInputChanged: (String) -> Unit,
+    onSubmit: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = PorcelainCard,
+        titleContentColor = InkDark,
+        textContentColor = InkMuted,
+        title = {
+            Text(
+                text = "افتح رابط أو كود التحدي",
+                style = MaterialTheme.typography.headlineMedium
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = "الصق رابط التحدي أو الكود الذي وصلك من صديقك أو شريكك لتبدأ المقارنة فوراً.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                OutlinedTextField(
+                    value = joinInput,
+                    onValueChange = onJoinInputChanged,
+                    isError = joinError != null,
+                    placeholder = {
+                        Text("https://vibematch-challenge... أو VM1-...")
+                    },
+                    maxLines = 3,
+                    shape = RoundedCornerShape(14.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = VioletPrimary,
+                        unfocusedBorderColor = PorcelainBorder,
+                        errorBorderColor = CoralPop,
+                        focusedTextColor = InkDark,
+                        unfocusedTextColor = InkDark
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("join_code_input")
+                )
+                if (joinError != null) {
+                    Text(
+                        text = joinError,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = CoralPop,
+                        textAlign = TextAlign.Start
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = onSubmit,
+                modifier = Modifier.testTag("submit_join_code_button")
+            ) {
+                Text(
+                    text = "فتح التحدي",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = VioletPrimary
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(
+                    text = "إلغاء",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = InkMuted
+                )
+            }
+        }
+    )
+}
+
+@Composable
 fun StatsAndBadgesDialog(
     stats: PlayerStatsSnapshot,
     onDismiss: () -> Unit,
@@ -627,9 +750,9 @@ fun StatsAndBadgesDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = WarmOffWhite,
-        titleContentColor = InkPrimary,
-        textContentColor = InkSecondary,
+        containerColor = PorcelainCard,
+        titleContentColor = InkDark,
+        textContentColor = InkMuted,
         title = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -638,7 +761,7 @@ fun StatsAndBadgesDialog(
                 Icon(
                     imageVector = Icons.Rounded.EmojiEvents,
                     contentDescription = null,
-                    tint = AmberHighlight
+                    tint = SolarGold
                 )
                 Text(
                     text = "نقاطك وشاراتك",
@@ -655,7 +778,7 @@ fun StatsAndBadgesDialog(
             ) {
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = ForestDark,
+                    color = MidnightBase,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -665,7 +788,7 @@ fun StatsAndBadgesDialog(
                         horizontalArrangement = Arrangement.SpaceEvenly
                     ) {
                         StatMetricItem(label = "النقاط", value = "${stats.points}")
-                        StatMetricItem(label = "الاختبارات", value = "${stats.quizzesCompleted}")
+                        StatMetricItem(label = "السلسلة", value = "${stats.dailyStreak} يوم")
                         StatMetricItem(label = "المقارنات", value = "${stats.comparisonsCompleted}")
                     }
                 }
@@ -673,7 +796,7 @@ fun StatsAndBadgesDialog(
                 Text(
                     text = "الشارات (${stats.unlockedBadgeIds.size}/${VibeBadge.entries.size})",
                     style = MaterialTheme.typography.titleMedium,
-                    color = InkPrimary,
+                    color = InkDark,
                     fontWeight = FontWeight.Bold
                 )
 
@@ -681,10 +804,10 @@ fun StatsAndBadgesDialog(
                     val unlocked = badge.id in stats.unlockedBadgeIds
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = if (unlocked) EmeraldSoft.copy(alpha = 0.65f) else WarmSandMuted,
+                        color = if (unlocked) MintSoft else PorcelainMuted,
                         border = BorderStroke(
                             1.dp,
-                            if (unlocked) EmeraldVibrant else WarmBorder
+                            if (unlocked) MintAccent else PorcelainBorder
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -705,19 +828,19 @@ fun StatsAndBadgesDialog(
                                 Text(
                                     text = badge.titleAr,
                                     style = MaterialTheme.typography.titleMedium,
-                                    color = InkPrimary,
+                                    color = InkDark,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
                                     text = badge.descriptionAr,
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = InkSecondary
+                                    color = InkMuted
                                 )
                             }
                             Icon(
                                 imageVector = if (unlocked) Icons.Rounded.CheckCircle else Icons.Rounded.Lock,
                                 contentDescription = if (unlocked) "مفتوحة" else "مقفلة",
-                                tint = if (unlocked) EmeraldVibrant else InkSecondary,
+                                tint = if (unlocked) MintAccent else InkMuted,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -730,7 +853,7 @@ fun StatsAndBadgesDialog(
                 Text(
                     text = "إغلاق",
                     style = MaterialTheme.typography.labelLarge,
-                    color = EmeraldVibrant
+                    color = VioletPrimary
                 )
             }
         },
@@ -742,14 +865,14 @@ fun StatsAndBadgesDialog(
                 Icon(
                     imageVector = Icons.Rounded.RestartAlt,
                     contentDescription = null,
-                    tint = CoralContrast,
+                    tint = CoralPop,
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = "تصفير الإحصائيات",
                     style = MaterialTheme.typography.labelLarge,
-                    color = CoralContrast
+                    color = CoralPop
                 )
             }
         }
@@ -762,13 +885,13 @@ private fun StatMetricItem(label: String, value: String) {
         Text(
             text = value,
             style = MaterialTheme.typography.headlineMedium,
-            color = EmeraldBright,
+            color = MintBright,
             fontWeight = FontWeight.ExtraBold
         )
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
-            color = TextMutedOnDark
+            color = TextMutedLight
         )
     }
 }

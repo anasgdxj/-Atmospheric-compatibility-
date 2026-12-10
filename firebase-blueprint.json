@@ -1,0 +1,132 @@
+{
+  "entities": {
+    "UserStats": {
+      "title": "UserStats",
+      "description": "Synced user progress, badges, avatar, streak, and personality affinity scores.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "User display nickname." },
+        "avatarId": { "type": "string", "description": "Selected avatar identifier." },
+        "points": { "type": "integer", "description": "Total earned points." },
+        "unlockedBadgeIds": { "type": "array", "description": "List of unlocked badge IDs." },
+        "quizzesCompleted": { "type": "integer", "description": "Completed quizzes counter." },
+        "comparisonsCompleted": { "type": "integer", "description": "Completed comparisons counter." },
+        "dailyStreak": { "type": "integer", "description": "Active daily streak." },
+        "completedWeeklyId": { "type": "string", "description": "Latest completed weekly challenge ID." },
+        "spontaneityScore": { "type": "integer", "description": "Cumulative spontaneity trait tally." },
+        "socialScore": { "type": "integer", "description": "Cumulative social energy trait tally." },
+        "boldnessScore": { "type": "integer", "description": "Cumulative boldness trait tally." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "userId",
+        "avatarId",
+        "points",
+        "unlockedBadgeIds",
+        "quizzesCompleted",
+        "comparisonsCompleted",
+        "dailyStreak",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomPack": {
+      "title": "CustomPack",
+      "description": "User-authored custom quiz pack with 5-10 questions.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the author." },
+        "title": { "type": "string", "description": "Custom pack title." },
+        "emoji": { "type": "string", "description": "Custom pack emoji." },
+        "questions": { "type": "array", "description": "List of question maps containing prompt, topicTag, and 4 options." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "title", "emoji", "questions", "createdAt", "updatedAt"]
+    },
+    "GroupChallenge": {
+      "title": "GroupChallenge",
+      "description": "Multiplayer squad challenge room comparing multiple friends against the host.",
+      "type": "object",
+      "properties": {
+        "hostUid": { "type": "string", "description": "Firebase Auth UID of the host." },
+        "hostName": { "type": "string", "description": "Host nickname." },
+        "hostAvatarId": { "type": "string", "description": "Host avatar ID." },
+        "packId": { "type": "string", "description": "Selected pack ID or custom." },
+        "packTitle": { "type": "string", "description": "Display title of the pack." },
+        "title": { "type": "string", "description": "Squad room title." },
+        "answers": { "type": "array", "description": "Host's ordered answers (5-10 ints 0..3)." },
+        "customPackTitle": { "type": "string", "description": "Optional custom pack title." },
+        "customQuestions": { "type": "array", "description": "Optional embedded custom questions." },
+        "participantCount": { "type": "integer", "description": "Count of squad submissions (max 12)." },
+        "memberUids": { "type": "array", "description": "Bounded list of participating UIDs (max 12)." },
+        "scoreboard": { "type": "array", "description": "Bounded leaderboard entries (max 12)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "hostUid",
+        "hostName",
+        "hostAvatarId",
+        "packId",
+        "packTitle",
+        "title",
+        "answers",
+        "participantCount",
+        "memberUids",
+        "scoreboard",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SquadSubmission": {
+      "title": "SquadSubmission",
+      "description": "Individual participant's answers and match score inside a group challenge.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Participant Firebase Auth UID." },
+        "hostUid": { "type": "string", "description": "Host UID denormalized for host query access." },
+        "participantName": { "type": "string", "description": "Participant nickname." },
+        "avatarId": { "type": "string", "description": "Participant avatar ID." },
+        "answers": { "type": "array", "description": "Participant answers (5-10 ints)." },
+        "matchPercentage": { "type": "integer", "description": "Compatibility percentage 0..100." },
+        "matchesCount": { "type": "integer", "description": "Count of matching answers." },
+        "chemistryTitle": { "type": "string", "description": "Chemistry title summary." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "userId",
+        "hostUid",
+        "participantName",
+        "avatarId",
+        "answers",
+        "matchPercentage",
+        "matchesCount",
+        "chemistryTitle",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserStats" },
+      "description": "User progress, badges, streak, and personality analytics document."
+    },
+    "/users/{userId}/custom_packs/{packId}": {
+      "schema": { "$ref": "#/entities/CustomPack" },
+      "description": "User-created custom quiz packs."
+    },
+    "/group_challenges/{challengeId}": {
+      "schema": { "$ref": "#/entities/GroupChallenge" },
+      "description": "Shared squad challenge rooms with bounded scoreboard."
+    },
+    "/group_challenges/{challengeId}/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/SquadSubmission" },
+      "description": "Individual participant submissions in a squad challenge."
+    }
+  }
+}

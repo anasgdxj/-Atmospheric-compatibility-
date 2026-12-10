@@ -2,25 +2,31 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Core Brand & Aesthetic Palette — Vibe Match (تطابق الأجواء)
-val ForestDark = Color(0xFF12302A)
-val ForestDeep = Color(0xFF0C211D)
-val ForestElevated = Color(0xFF1A423A)
-val EmeraldVibrant = Color(0xFF167A5A)
-val EmeraldBright = Color(0xFF21A179)
-val EmeraldSoft = Color(0xFFD9EFE7)
+// Energetic Midnight Indigo + Electric Violet + Neon Mint + Sunset Coral Palette
+val MidnightDeep = Color(0xFF0C0B1A)
+val MidnightBase = Color(0xFF14122B)
+val MidnightSurface = Color(0xFF211E42)
+val MidnightBorder = Color(0xFF39346B)
 
-val WarmOffWhite = Color(0xFFF6F6F3)
-val WarmCardSurface = Color(0xFFFFFFFF)
-val WarmSandMuted = Color(0xFFE7E7E0)
-val WarmBorder = Color(0xFFD6D8D0)
+val VioletPrimary = Color(0xFF7C4DFF)
+val VioletBright = Color(0xFFA585FF)
+val VioletSoft = Color(0xFFEDE7FF)
 
-val CoralContrast = Color(0xFFD64545)
-val CoralSoft = Color(0xFFFCE8E8)
-val AmberHighlight = Color(0xFFE6A832)
-val AmberSoft = Color(0xFFFCF2DB)
+val MintAccent = Color(0xFF00C896)
+val MintBright = Color(0xFF3DF5C2)
+val MintSoft = Color(0xFFDDFBF2)
 
-val InkPrimary = Color(0xFF102420)
-val InkSecondary = Color(0xFF4A635D)
-val TextOnDark = Color(0xFFF6F6F3)
-val TextMutedOnDark = Color(0xFFB5CEC7)
+val CoralPop = Color(0xFFFF4D6D)
+val CoralSoft = Color(0xFFFFE6EC)
+
+val SolarGold = Color(0xFFFFB703)
+val GoldSoft = Color(0xFFFFF4D6)
+
+val PorcelainCard = Color(0xFFF9F8FF)
+val PorcelainMuted = Color(0xFFECEAF8)
+val PorcelainBorder = Color(0xFFDAD6F0)
+
+val InkDark = Color(0xFF14122B)
+val InkMuted = Color(0xFF56527A)
+val TextLight = Color(0xFFF9F8FF)
+val TextMutedLight = Color(0xFFB9B5DC)

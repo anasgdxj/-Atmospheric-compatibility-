@@ -31,19 +31,18 @@ import androidx.compose.ui.unit.dp
 import com.example.data.PlayerStatsSnapshot
 import com.example.model.VibePack
 import com.example.ui.components.VibePrimaryButton
-import com.example.ui.theme.AmberHighlight
-import com.example.ui.theme.AmberSoft
-import com.example.ui.theme.EmeraldBright
-import com.example.ui.theme.EmeraldSoft
-import com.example.ui.theme.EmeraldVibrant
-import com.example.ui.theme.ForestDark
-import com.example.ui.theme.ForestDeep
-import com.example.ui.theme.ForestElevated
-import com.example.ui.theme.InkPrimary
-import com.example.ui.theme.InkSecondary
-import com.example.ui.theme.TextMutedOnDark
-import com.example.ui.theme.TextOnDark
-import com.example.ui.theme.WarmOffWhite
+import com.example.ui.theme.GoldSoft
+import com.example.ui.theme.InkDark
+import com.example.ui.theme.MidnightBase
+import com.example.ui.theme.MidnightDeep
+import com.example.ui.theme.MidnightSurface
+import com.example.ui.theme.MintAccent
+import com.example.ui.theme.MintBright
+import com.example.ui.theme.PorcelainCard
+import com.example.ui.theme.SolarGold
+import com.example.ui.theme.TextLight
+import com.example.ui.theme.TextMutedLight
+import com.example.ui.theme.VioletSoft
 import com.example.util.WeeklyCountdown
 
 @Composable
@@ -65,8 +64,8 @@ fun WeeklyDestination(
     ) {
         Surface(
             shape = RoundedCornerShape(28.dp),
-            color = ForestElevated,
-            border = BorderStroke(1.5.dp, AmberHighlight.copy(alpha = 0.85f)),
+            color = MidnightSurface,
+            border = BorderStroke(1.5.dp, SolarGold.copy(alpha = 0.85f)),
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("weekly_challenge_card")
@@ -76,7 +75,7 @@ fun WeeklyDestination(
                     .fillMaxWidth()
                     .background(
                         Brush.linearGradient(
-                            colors = listOf(ForestElevated, ForestDeep)
+                            colors = listOf(MidnightSurface, MidnightDeep)
                         )
                     )
                     .padding(22.dp),
@@ -89,7 +88,7 @@ fun WeeklyDestination(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(99.dp),
-                        color = AmberHighlight
+                        color = SolarGold
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
@@ -99,13 +98,13 @@ fun WeeklyDestination(
                             Icon(
                                 imageVector = Icons.Rounded.EmojiEvents,
                                 contentDescription = null,
-                                tint = ForestDark,
+                                tint = MidnightDeep,
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
                                 text = "تحدي الأسبوع",
                                 style = MaterialTheme.typography.labelLarge,
-                                color = ForestDark,
+                                color = MidnightDeep,
                                 fontWeight = FontWeight.ExtraBold
                             )
                         }
@@ -113,7 +112,7 @@ fun WeeklyDestination(
 
                     Surface(
                         shape = RoundedCornerShape(99.dp),
-                        color = ForestDark
+                        color = MidnightBase
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
@@ -123,13 +122,13 @@ fun WeeklyDestination(
                             Icon(
                                 imageVector = Icons.Rounded.Schedule,
                                 contentDescription = null,
-                                tint = EmeraldBright,
+                                tint = MintBright,
                                 modifier = Modifier.size(15.dp)
                             )
                             Text(
                                 text = "متبقي ${weeklyCountdown.formattedRemainingAr}",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = TextOnDark
+                                color = TextLight
                             )
                         }
                     }
@@ -138,18 +137,18 @@ fun WeeklyDestination(
                 Text(
                     text = VibePack.WEEKLY_CHALLENGE.titleAr,
                     style = MaterialTheme.typography.headlineLarge,
-                    color = TextOnDark
+                    color = TextLight
                 )
 
                 Text(
                     text = VibePack.WEEKLY_CHALLENGE.subtitleAr,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = TextMutedOnDark
+                    color = TextMutedLight
                 )
 
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = AmberSoft,
+                    color = GoldSoft,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -160,7 +159,7 @@ fun WeeklyDestination(
                         Icon(
                             imageVector = if (weeklyCompleted) Icons.Rounded.CheckCircle else Icons.Rounded.Star,
                             contentDescription = null,
-                            tint = if (weeklyCompleted) EmeraldVibrant else AmberHighlight
+                            tint = if (weeklyCompleted) MintAccent else SolarGold
                         )
                         Text(
                             text = if (weeklyCompleted) {
@@ -169,7 +168,7 @@ fun WeeklyDestination(
                                 "المكافأة: شارة «بطل الأسبوع» 🏆 + 120 نقطة إضافية عند الإكمال"
                             },
                             style = MaterialTheme.typography.bodyMedium,
-                            color = ForestDark,
+                            color = InkDark,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -179,17 +178,16 @@ fun WeeklyDestination(
                     text = "ابدأ تحدي الأسبوع",
                     icon = Icons.Rounded.EmojiEvents,
                     onClick = onStartWeeklyChallenge,
-                    containerColor = AmberHighlight,
-                    contentColor = ForestDark,
+                    containerColor = SolarGold,
+                    contentColor = MidnightDeep,
                     modifier = Modifier.testTag("start_weekly_challenge_button")
                 )
             }
         }
 
-        // Highlights of what's inside this week's theme
         Surface(
             shape = RoundedCornerShape(24.dp),
-            color = WarmOffWhite,
+            color = PorcelainCard,
             tonalElevation = 2.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -202,7 +200,7 @@ fun WeeklyDestination(
                 Text(
                     text = "محاور تحدي هذا الأسبوع",
                     style = MaterialTheme.typography.titleLarge,
-                    color = InkPrimary
+                    color = InkDark
                 )
                 WeeklyTopicRow(emoji = "☕", title = "طقوس الشتاء والقهوة وأيام الإجازة")
                 WeeklyTopicRow(emoji = "📸", title = "أسرار ألبوم الصور والذكريات العفوية")
@@ -216,7 +214,7 @@ fun WeeklyDestination(
 private fun WeeklyTopicRow(emoji: String, title: String) {
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = EmeraldSoft.copy(alpha = 0.5f),
+        color = VioletSoft,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -228,7 +226,7 @@ private fun WeeklyTopicRow(emoji: String, title: String) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
-                color = InkPrimary,
+                color = InkDark,
                 fontWeight = FontWeight.Medium
             )
         }

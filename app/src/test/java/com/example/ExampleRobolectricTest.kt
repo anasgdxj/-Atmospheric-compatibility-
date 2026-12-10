@@ -29,7 +29,7 @@ class ExampleRobolectricTest {
     @Test
     fun `all 6 standard packs and weekly challenge pack have 10 questions with 4 options each`() {
         assertEquals(6, VibePack.standardPacks.size)
-        VibePack.entries.forEach { pack ->
+        VibePack.entries.filter { it != VibePack.CUSTOM }.forEach { pack ->
             val questions = VibePackRepository.getQuestions(pack)
             assertEquals(10, questions.size)
             questions.forEach { q ->

@@ -12,54 +12,54 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
 private val VibeLightColorScheme = lightColorScheme(
-    primary = EmeraldVibrant,
-    onPrimary = WarmOffWhite,
-    primaryContainer = EmeraldSoft,
-    onPrimaryContainer = ForestDark,
-    secondary = ForestDark,
-    onSecondary = WarmOffWhite,
-    secondaryContainer = ForestElevated,
-    onSecondaryContainer = TextOnDark,
-    tertiary = CoralContrast,
-    onTertiary = WarmOffWhite,
+    primary = VioletPrimary,
+    onPrimary = TextLight,
+    primaryContainer = VioletSoft,
+    onPrimaryContainer = InkDark,
+    secondary = MintAccent,
+    onSecondary = MidnightDeep,
+    secondaryContainer = MintSoft,
+    onSecondaryContainer = InkDark,
+    tertiary = CoralPop,
+    onTertiary = TextLight,
     tertiaryContainer = CoralSoft,
-    onTertiaryContainer = CoralContrast,
-    background = ForestDark,
-    onBackground = TextOnDark,
-    surface = WarmOffWhite,
-    onSurface = InkPrimary,
-    surfaceVariant = WarmSandMuted,
-    onSurfaceVariant = InkSecondary,
-    outline = WarmBorder,
-    error = CoralContrast,
-    onError = WarmOffWhite
+    onTertiaryContainer = CoralPop,
+    background = MidnightBase,
+    onBackground = TextLight,
+    surface = PorcelainCard,
+    onSurface = InkDark,
+    surfaceVariant = PorcelainMuted,
+    onSurfaceVariant = InkMuted,
+    outline = PorcelainBorder,
+    error = CoralPop,
+    onError = TextLight
 )
 
 private val VibeDarkColorScheme = darkColorScheme(
-    primary = EmeraldBright,
-    onPrimary = ForestDeep,
-    primaryContainer = ForestElevated,
-    onPrimaryContainer = TextOnDark,
-    secondary = EmeraldVibrant,
-    onSecondary = TextOnDark,
-    tertiary = CoralContrast,
-    onTertiary = WarmOffWhite,
-    background = ForestDeep,
-    onBackground = TextOnDark,
-    surface = ForestDark,
-    onSurface = TextOnDark,
-    surfaceVariant = ForestElevated,
-    onSurfaceVariant = TextMutedOnDark,
-    outline = ForestElevated,
-    error = CoralContrast,
-    onError = WarmOffWhite
+    primary = VioletBright,
+    onPrimary = MidnightDeep,
+    primaryContainer = MidnightSurface,
+    onPrimaryContainer = TextLight,
+    secondary = MintBright,
+    onSecondary = MidnightDeep,
+    tertiary = CoralPop,
+    onTertiary = TextLight,
+    background = MidnightDeep,
+    onBackground = TextLight,
+    surface = MidnightBase,
+    onSurface = TextLight,
+    surfaceVariant = MidnightSurface,
+    onSurfaceVariant = TextMutedLight,
+    outline = MidnightBorder,
+    error = CoralPop,
+    onError = TextLight
 )
 
 val VibeShapes = Shapes(
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(20.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(22.dp),
     large = RoundedCornerShape(28.dp),
-    extraLarge = RoundedCornerShape(32.dp)
+    extraLarge = RoundedCornerShape(34.dp)
 )
 
 @Composable
@@ -69,7 +69,6 @@ fun VibeMatchTheme(
 ) {
     val colorScheme = if (darkTheme) VibeDarkColorScheme else VibeLightColorScheme
 
-    // Enforce RTL layout direction for Arabic native experience
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         MaterialTheme(
             colorScheme = colorScheme,

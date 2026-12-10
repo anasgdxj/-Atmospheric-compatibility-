@@ -1,0 +1,240 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserStats(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 60)) &&
+             data.avatarId is string && data.avatarId.size() >= 1 && data.avatarId.size() <= 30 &&
+             data.points is int && data.points >= 0 && data.points <= 1000000 &&
+             data.unlockedBadgeIds is list && data.unlockedBadgeIds.size() <= 20 &&
+             (data.unlockedBadgeIds.size() == 0 || data.unlockedBadgeIds[0] is string) &&
+             data.quizzesCompleted is int && data.quizzesCompleted >= 0 &&
+             data.comparisonsCompleted is int && data.comparisonsCompleted >= 0 &&
+             data.dailyStreak is int && data.dailyStreak >= 0 &&
+             (!('completedWeeklyId' in data) || (data.completedWeeklyId is string && data.completedWeeklyId.size() <= 30)) &&
+             (!('spontaneityScore' in data) || (data.spontaneityScore is int && data.spontaneityScore >= 0)) &&
+             (!('socialScore' in data) || (data.socialScore is int && data.socialScore >= 0)) &&
+             (!('boldnessScore' in data) || (data.boldnessScore is int && data.boldnessScore >= 0)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCustomPack(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.emoji is string && data.emoji.size() >= 1 && data.emoji.size() <= 16 &&
+             data.questions is list && data.questions.size() >= 1 && data.questions.size() <= 10 &&
+             data.questions[0] is map &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidGroupChallenge(data) {
+      return data.hostUid is string && data.hostUid.size() <= 128 &&
+             data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 50 &&
+             data.hostAvatarId is string && data.hostAvatarId.size() >= 1 && data.hostAvatarId.size() <= 30 &&
+             data.packId is string && data.packId.size() >= 1 && data.packId.size() <= 50 &&
+             data.packTitle is string && data.packTitle.size() >= 1 && data.packTitle.size() <= 80 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.answers is list && data.answers.size() >= 5 && data.answers.size() <= 10 &&
+             data.answers[0] is int &&
+             (!('customPackTitle' in data) || (data.customPackTitle is string && data.customPackTitle.size() <= 80)) &&
+             (!('customQuestions' in data) || (data.customQuestions is list && data.customQuestions.size() <= 10)) &&
+             data.participantCount is int && data.participantCount >= 0 && data.participantCount <= 12 &&
+             data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 12 &&
+             data.memberUids[0] is string &&
+             data.scoreboard is list && data.scoreboard.size() <= 12 &&
+             (data.scoreboard.size() == 0 || data.scoreboard[0] is map) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSubmission(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.hostUid is string && data.hostUid.size() <= 128 &&
+             data.participantName is string && data.participantName.size() >= 1 && data.participantName.size() <= 50 &&
+             data.avatarId is string && data.avatarId.size() >= 1 && data.avatarId.size() <= 30 &&
+             data.answers is list && data.answers.size() >= 5 && data.answers.size() <= 10 &&
+             data.answers[0] is int &&
+             data.matchPercentage is int && data.matchPercentage >= 0 && data.matchPercentage <= 100 &&
+             data.matchesCount is int && data.matchesCount >= 0 && data.matchesCount <= 10 &&
+             data.chemistryTitle is string && data.chemistryTitle.size() >= 1 && data.chemistryTitle.size() <= 80 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'avatarId', 'points', 'unlockedBadgeIds',
+                         'quizzesCompleted', 'comparisonsCompleted', 'dailyStreak',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'avatarId', 'points', 'unlockedBadgeIds',
+                         'quizzesCompleted', 'comparisonsCompleted', 'dailyStreak',
+                         'completedWeeklyId', 'spontaneityScore', 'socialScore', 'boldnessScore',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserStats(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidUserStats(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'avatarId', 'points', 'unlockedBadgeIds',
+                         'quizzesCompleted', 'comparisonsCompleted', 'dailyStreak',
+                         'completedWeeklyId', 'spontaneityScore', 'socialScore', 'boldnessScore',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && isValidId(userId) && isOwner(userId);
+
+      match /custom_packs/{packId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(packId) && isOwner(userId);
+        allow list: if isSignedIn() && isOwner(userId);
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(packId) &&
+                         isOwner(userId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'title', 'emoji', 'questions', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'emoji', 'questions', 'createdAt', 'updatedAt']) &&
+                         isValidCustomPack(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(packId) &&
+                         isOwner(userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidCustomPack(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'emoji', 'questions', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(packId) && isOwner(userId);
+      }
+    }
+
+    match /group_challenges/{challengeId} {
+      allow get: if isSignedIn() && isValidId(challengeId);
+      allow list: if isSignedIn() &&
+                     (resource.data.hostUid == request.auth.uid || request.auth.uid in resource.data.memberUids);
+
+      allow create: if isSignedIn() &&
+                       isValidId(challengeId) &&
+                       incoming().hostUid == request.auth.uid &&
+                       request.auth.uid in incoming().memberUids &&
+                       incoming().memberUids.size() == 1 &&
+                       incoming().participantCount == 0 &&
+                       incoming().scoreboard.size() == 0 &&
+                       incoming().keys().hasAll([
+                         'hostUid', 'hostName', 'hostAvatarId', 'packId', 'packTitle',
+                         'title', 'answers', 'participantCount', 'memberUids', 'scoreboard',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'hostUid', 'hostName', 'hostAvatarId', 'packId', 'packTitle',
+                         'title', 'answers', 'customPackTitle', 'customQuestions',
+                         'participantCount', 'memberUids', 'scoreboard', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidGroupChallenge(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(challengeId) &&
+                       isValidGroupChallenge(incoming()) &&
+                       incoming().hostUid == existing().hostUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().answers == existing().answers &&
+                       incoming().packId == existing().packId &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'memberUids', 'participantCount', 'scoreboard', 'updatedAt'
+                       ]) &&
+                       !(request.auth.uid in existing().memberUids) &&
+                       request.auth.uid in incoming().memberUids &&
+                       incoming().memberUids.size() == existing().memberUids.size() + 1 &&
+                       incoming().participantCount == existing().participantCount + 1 &&
+                       incoming().scoreboard.size() == existing().scoreboard.size() + 1 &&
+                       existsAfter(/databases/$(database)/documents/group_challenges/$(challengeId)/submissions/$(request.auth.uid));
+
+      allow delete: if isSignedIn() && isValidId(challengeId) && existing().hostUid == request.auth.uid;
+
+      match /submissions/{submissionId} {
+        allow get: if isSignedIn() &&
+                      isValidId(challengeId) &&
+                      isValidId(submissionId) &&
+                      (resource.data.userId == request.auth.uid || resource.data.hostUid == request.auth.uid);
+        allow list: if isSignedIn() &&
+                       (resource.data.userId == request.auth.uid || resource.data.hostUid == request.auth.uid);
+
+        allow create: if isSignedIn() &&
+                         isValidId(challengeId) &&
+                         isValidId(submissionId) &&
+                         submissionId == request.auth.uid &&
+                         incoming().userId == request.auth.uid &&
+                         existsAfter(/databases/$(database)/documents/group_challenges/$(challengeId)) &&
+                         incoming().keys().hasAll([
+                           'userId', 'hostUid', 'participantName', 'avatarId', 'answers',
+                           'matchPercentage', 'matchesCount', 'chemistryTitle', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'hostUid', 'participantName', 'avatarId', 'answers',
+                           'matchPercentage', 'matchesCount', 'chemistryTitle', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSubmission(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(challengeId) &&
+                         isValidId(submissionId) &&
+                         submissionId == request.auth.uid &&
+                         existing().userId == request.auth.uid &&
+                         incoming().userId == existing().userId &&
+                         incoming().hostUid == existing().hostUid &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidSubmission(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'participantName', 'avatarId', 'answers',
+                           'matchPercentage', 'matchesCount', 'chemistryTitle', 'updatedAt'
+                         ]);
+
+        allow delete: if isSignedIn() &&
+                         isValidId(challengeId) &&
+                         isValidId(submissionId) &&
+                         existing().userId == request.auth.uid;
+      }
+    }
+  }
+}

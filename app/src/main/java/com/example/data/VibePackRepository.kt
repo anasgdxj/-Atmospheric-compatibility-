@@ -14,6 +14,7 @@ object VibePackRepository {
         VibePack.TRAVEL_HANGOUT -> travelHangoutQuestions
         VibePack.BOLD_TOUGH -> boldToughQuestions
         VibePack.WEEKLY_CHALLENGE -> weeklyChallengeQuestions
+        VibePack.CUSTOM -> emptyList()
     }
 
     private val friendsQuestions = listOf(
