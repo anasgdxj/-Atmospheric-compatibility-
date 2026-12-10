@@ -1,19 +1,14 @@
 package com.example.viewmodel
 
 import android.app.Application
-import android.content.Context
 import android.util.Log
-import androidx.credentials.CredentialManager
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.ChallengeCodec
 import com.example.data.PlayerStatsSnapshot
 import com.example.data.VibePackRepository
 import com.example.data.VibePreferencesRepository
-import com.example.firebase.GoogleAuthHelper
 import com.example.firebase.VibeAiRepository
-import com.example.firebase.VibeCloudRepository
-import com.example.firebase.authStateFlow
 import com.example.model.AiVipReport
 import com.example.model.CardReactionSticker
 import com.example.model.CardThemeStyle
@@ -31,9 +26,6 @@ import com.example.model.VibeQuestion
 import com.example.util.VibeSoundEngine
 import com.example.util.WeeklyChallengeTimer
 import com.example.util.WeeklyCountdown
-import com.google.firebase.Firebase
-import com.google.firebase.auth.FirebaseUser
-import com.google.firebase.auth.auth
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -115,12 +107,6 @@ data class VibeUiState(
     val stats: PlayerStatsSnapshot = PlayerStatsSnapshot(),
     val weeklyCountdown: WeeklyCountdown = WeeklyChallengeTimer.currentCountdown(),
     // Google Auth & Cloud Sync & Squad
-    val currentUser: FirebaseUser? = null,
-    val isSigningIn: Boolean = false,
-    val authError: String? = null,
-    val cloudSyncMessage: String? = null,
-    val cloudCustomPacks: List<CustomPackData> = emptyList(),
-    val squadRooms: List<SquadRoom> = emptyList(),
     val activeSquadRoom: SquadRoom? = null,
     val isSquadLoading: Boolean = false,
     val squadError: String? = null
@@ -131,7 +117,6 @@ class VibeMatchViewModel @JvmOverloads constructor(
 ) : AndroidViewModel(application) {
 
     private val prefsRepo = VibePreferencesRepository(application.applicationContext)
-    private val cloudRepo = VibeCloudRepository(application.applicationContext)
     private val aiRepo = VibeAiRepository()
     val soundEngine = VibeSoundEngine()
 
@@ -146,8 +131,7 @@ class VibeMatchViewModel @JvmOverloads constructor(
             prefsRepo.statsFlow.collect { snapshot ->
                 soundEngine.isMuted = snapshot.isMuted
                 _uiState.update { state ->
-                    val mergedCustom = mergeCustomPackLists(snapshot.customPacks, state.cloudCustomPacks)
-                    state.copy(stats = snapshot.copy(customPacks = mergedCustom))
+                    state.copy(stats = snapshot)
                 }
             }
         }
@@ -162,187 +146,7 @@ class VibeMatchViewModel @JvmOverloads constructor(
                 }
             }
         }
-        viewModelScope.launch {
-            // Let the first frame commit cleanly before initializing FirebaseAuth & cloud listeners.
-            delay(150L)
-            Firebase.auth.authStateFlow().collect { user ->
-                _uiState.update { it.copy(currentUser = user) }
-                if (user != null) {
-                    startCloudObservers(user.uid)
-                    pullAndMergeCloudProfile(user.uid)
-                } else {
-                    stopCloudObservers()
-                }
-            }
-        }
-    }
 
-    private fun mergeCustomPackLists(
-        local: List<CustomPackData>,
-        cloud: List<CustomPackData>
-    ): List<CustomPackData> {
-        val byId = LinkedHashMap<String, CustomPackData>()
-        local.forEach { byId[it.id] = it }
-        cloud.forEach { if (!byId.containsKey(it.id)) byId[it.id] = it }
-        return byId.values.toList()
-    }
-
-    private fun startCloudObservers(uid: String) {
-        if (uid.isBlank() || Firebase.auth.currentUser?.uid != uid) return
-        cloudObserversJob?.cancel()
-        cloudObserversJob = viewModelScope.launch {
-            launch {
-                cloudRepo.observeMySquadRooms(uid)
-                    .catch { error ->
-                        if (error is CancellationException) throw error
-                        Log.e("VibeVM", "Squad rooms listener failed", error)
-                        _uiState.update {
-                            it.copy(squadError = error.localizedMessage ?: "تعذر تحميل غرف الشلة.")
-                        }
-                    }
-                    .collect { rooms ->
-                        _uiState.update { state ->
-                            val refreshedActive = state.activeSquadRoom?.let { active ->
-                                rooms.firstOrNull { it.id == active.id } ?: active
-                            }
-                            state.copy(squadRooms = rooms, activeSquadRoom = refreshedActive)
-                        }
-                    }
-            }
-            launch {
-                cloudRepo.observeCustomPacks(uid)
-                    .catch { error ->
-                        if (error is CancellationException) throw error
-                        Log.e("VibeVM", "Custom packs listener failed", error)
-                    }
-                    .collect { cloudPacks ->
-                        _uiState.update { state ->
-                            val merged = mergeCustomPackLists(state.stats.customPacks, cloudPacks)
-                            state.copy(
-                                cloudCustomPacks = cloudPacks,
-                                stats = state.stats.copy(customPacks = merged)
-                            )
-                        }
-                    }
-            }
-        }
-    }
-
-    private fun stopCloudObservers() {
-        cloudObserversJob?.cancel()
-        cloudObserversJob = null
-        _uiState.update {
-            it.copy(
-                cloudCustomPacks = emptyList(),
-                squadRooms = emptyList(),
-                activeSquadRoom = null
-            )
-        }
-    }
-
-    private suspend fun pullAndMergeCloudProfile(uid: String) {
-        cloudRepo.fetchUserStats(uid).onSuccess { cloud ->
-            if (cloud != null) {
-                prefsRepo.mergeCloudStats(
-                    cloudPoints = cloud.points,
-                    cloudBadges = cloud.unlockedBadgeIds,
-                    cloudQuizzes = cloud.quizzesCompleted,
-                    cloudComparisons = cloud.comparisonsCompleted,
-                    cloudStreak = cloud.dailyStreak,
-                    cloudAvatarId = cloud.avatarId,
-                    cloudWeeklyId = cloud.completedWeeklyId,
-                    cloudSpontaneity = cloud.spontaneityScore,
-                    cloudSocial = cloud.socialScore,
-                    cloudBoldness = cloud.boldnessScore
-                )
-            }
-        }
-    }
-
-    fun attemptStartupAutoSignIn(context: Context) {
-        val cm = CredentialManager.create(context)
-        GoogleAuthHelper.attemptAutoSignIn(
-            context = context,
-            credentialManager = cm,
-            scope = viewModelScope,
-            onAuthSuccess = { user ->
-                _uiState.update {
-                    it.copy(
-                        currentUser = user,
-                        authError = null,
-                        playerNameInput = it.playerNameInput.ifBlank { user.displayName.orEmpty() }
-                    )
-                }
-            },
-            onUnauthenticated = { /* Stay seamlessly in offline/local mode until user clicks Sign-In */ }
-        )
-    }
-
-    fun signInWithGoogle(context: Context) {
-        val cm = CredentialManager.create(context)
-        _uiState.update { it.copy(isSigningIn = true, authError = null) }
-        GoogleAuthHelper.onGoogleSignInClicked(
-            context = context,
-            credentialManager = cm,
-            scope = viewModelScope,
-            onAuthSuccess = { user ->
-                soundEngine.playCelebrationChord()
-                _uiState.update {
-                    it.copy(
-                        currentUser = user,
-                        isSigningIn = false,
-                        authError = null,
-                        cloudSyncMessage = "تم تسجيل الدخول والمزامنة السحابية ✓",
-                        playerNameInput = it.playerNameInput.ifBlank { user.displayName.orEmpty() }
-                    )
-                }
-                syncToCloudIfSignedIn()
-            },
-            onAuthError = { msg ->
-                _uiState.update { it.copy(isSigningIn = false, authError = msg) }
-            },
-            onAuthCancelled = {
-                _uiState.update { it.copy(isSigningIn = false) }
-            }
-        )
-    }
-
-    fun signOutGoogle(context: Context) {
-        val cm = CredentialManager.create(context)
-        GoogleAuthHelper.signOut(
-            credentialManager = cm,
-            scope = viewModelScope,
-            onBeforeSignOut = {
-                cloudObserversJob?.cancel()
-                cloudObserversJob = null
-            },
-            onSignOutComplete = {
-                _uiState.update {
-                    it.copy(
-                        currentUser = null,
-                        cloudSyncMessage = "تم تسجيل الخروج بأمان",
-                        squadRooms = emptyList(),
-                        activeSquadRoom = null
-                    )
-                }
-            }
-        )
-    }
-
-    fun syncToCloudIfSignedIn() {
-        val user = Firebase.auth.currentUser ?: return
-        viewModelScope.launch {
-            val state = _uiState.value
-            val display = state.playerNameInput.trim().ifBlank { user.displayName.orEmpty() }
-            val result = cloudRepo.syncUserStats(displayName = display, stats = state.stats)
-            result.onSuccess {
-                _uiState.update { it.copy(cloudSyncMessage = "تمت مزامنة النقاط والإنجازات ✓") }
-            }.onFailure { err ->
-                _uiState.update {
-                    it.copy(cloudSyncMessage = err.localizedMessage ?: "تعذر المزامنة السحابية")
-                }
-            }
-        }
     }
 
     fun enterAppFromStart() {
@@ -390,7 +194,6 @@ class VibeMatchViewModel @JvmOverloads constructor(
         soundEngine.playPop()
         viewModelScope.launch {
             prefsRepo.setAvatar(avatar.id)
-            syncToCloudIfSignedIn()
         }
     }
 
@@ -465,9 +268,6 @@ class VibeMatchViewModel @JvmOverloads constructor(
         soundEngine.playCelebrationChord()
         viewModelScope.launch {
             prefsRepo.saveCustomPack(pack)
-            if (Firebase.auth.currentUser != null) {
-                cloudRepo.saveCustomPack(pack)
-            }
         }
         _uiState.update {
             it.copy(
@@ -582,80 +382,21 @@ class VibeMatchViewModel @JvmOverloads constructor(
     }
 
     fun convertShareReadyToSquad(roomTitle: String) {
-        val share = _uiState.value.screen as? VibeScreen.ShareReady ?: return
-        val user = Firebase.auth.currentUser
-        if (user == null) {
-            _uiState.update { it.copy(screen = VibeScreen.Squad) }
-            return
-        }
-        _uiState.update { it.copy(isSquadLoading = true, squadError = null) }
-        viewModelScope.launch {
-            val res = cloudRepo.createSquadRoom(
-                hostName = share.payload.creatorName,
-                hostAvatarId = _uiState.value.stats.selectedAvatarId,
-                pack = share.payload.pack,
-                roomTitle = roomTitle,
-                answers = share.payload.answers,
-                customPackTitle = share.payload.customPackTitle,
-                customQuestions = share.payload.customQuestions
+        soundEngine.playPop()
+        _uiState.update {
+            it.copy(
+                screen = VibeScreen.Squad,
+                squadError = "غرف الشلة السحابية غير متاحة بعد إلغاء تسجيل الدخول. يمكنك مشاركة تحدٍ عادي عبر الرابط دون حساب."
             )
-            res.onSuccess { room ->
-                soundEngine.playCelebrationChord()
-                _uiState.update {
-                    it.copy(
-                        isSquadLoading = false,
-                        activeSquadRoom = room,
-                        screen = VibeScreen.Squad
-                    )
-                }
-            }.onFailure { err ->
-                _uiState.update {
-                    it.copy(
-                        isSquadLoading = false,
-                        squadError = err.localizedMessage ?: "تعذر إنشاء غرفة الشلة.",
-                        screen = VibeScreen.Squad
-                    )
-                }
-            }
         }
     }
 
     fun openSquadRoomById(rawInput: String) {
-        val extracted = ChallengeCodec.extractSquadRoomId(rawInput) ?: rawInput.trim()
-        if (extracted.isBlank()) {
-            _uiState.update { it.copy(squadError = "أدخل كود غرفة الشلة أولاً.") }
-            return
-        }
-        if (Firebase.auth.currentUser == null) {
-            _uiState.update {
-                it.copy(
-                    squadError = "سجّل الدخول بحساب Google أولاً للانضمام إلى غرف الشلة.",
-                    screen = VibeScreen.Squad
-                )
-            }
-            return
-        }
-        _uiState.update { it.copy(isSquadLoading = true, squadError = null) }
-        viewModelScope.launch {
-            cloudRepo.fetchSquadRoom(extracted)
-                .onSuccess { room ->
-                    soundEngine.playCopyChime()
-                    _uiState.update {
-                        it.copy(
-                            isSquadLoading = false,
-                            activeSquadRoom = room,
-                            screen = VibeScreen.Squad
-                        )
-                    }
-                }
-                .onFailure { err ->
-                    _uiState.update {
-                        it.copy(
-                            isSquadLoading = false,
-                            squadError = err.localizedMessage ?: "لم يتم العثور على غرفة الشلة."
-                        )
-                    }
-                }
+        _uiState.update {
+            it.copy(
+                screen = VibeScreen.Squad,
+                squadError = "الانضمام إلى غرف الشلة السحابية غير متاح دون حساب. استخدم مشاركة التحدي العادي عبر الرابط."
+            )
         }
     }
 
@@ -683,9 +424,7 @@ class VibeMatchViewModel @JvmOverloads constructor(
             it.copy(
                 incomingChallenge = payload,
                 incomingSquadRoom = room,
-                partnerNameInput = _uiState.value.playerNameInput.ifBlank {
-                    _uiState.value.currentUser?.displayName.orEmpty()
-                },
+                partnerNameInput = _uiState.value.playerNameInput,
                 selectedPlayMode = QuizPlayMode.NORMAL,
                 isSimulationMode = false,
                 nameError = null,
@@ -947,21 +686,6 @@ class VibeMatchViewModel @JvmOverloads constructor(
                 orderedAnswers = orderedAnswers
             )
 
-            val squadRoom = state.incomingSquadRoom
-            if (squadRoom != null && Firebase.auth.currentUser != null) {
-                viewModelScope.launch {
-                    cloudRepo.submitSquadAttempt(
-                        room = squadRoom,
-                        participantName = result.playerBName,
-                        avatarId = state.stats.selectedAvatarId,
-                        answers = orderedAnswers,
-                        result = result
-                    ).onSuccess { updated ->
-                        _uiState.update { it.copy(activeSquadRoom = updated) }
-                    }
-                }
-            }
-
             _uiState.update {
                 it.copy(
                     pendingHighlightOptionId = null,
@@ -1040,7 +764,6 @@ class VibeMatchViewModel @JvmOverloads constructor(
                 historyEntry = historyEntry,
                 answersForTraits = orderedAnswers
             )
-            syncToCloudIfSignedIn()
         }
 
         return PointsRewardSummary(
@@ -1181,7 +904,6 @@ class VibeMatchViewModel @JvmOverloads constructor(
         soundEngine.playTickWhoosh()
         viewModelScope.launch {
             prefsRepo.resetStats()
-            syncToCloudIfSignedIn()
         }
     }
 
