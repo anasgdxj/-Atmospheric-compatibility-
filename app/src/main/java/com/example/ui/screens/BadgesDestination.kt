@@ -17,11 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Login
-import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.CloudDone
-import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Insights
@@ -71,18 +67,10 @@ import com.example.ui.theme.TextMutedLight
 import com.example.ui.theme.VioletBright
 import com.example.ui.theme.VioletPrimary
 import com.example.ui.theme.VioletSoft
-import com.google.firebase.auth.FirebaseUser
 
 @Composable
 fun BadgesDestination(
     stats: PlayerStatsSnapshot,
-    currentUser: FirebaseUser?,
-    isSigningIn: Boolean,
-    authError: String?,
-    cloudSyncMessage: String?,
-    onGoogleSignIn: () -> Unit,
-    onGoogleSignOut: () -> Unit,
-    onSyncCloudNow: () -> Unit,
     onSelectAvatar: (VibeAvatar) -> Unit,
     onResetStats: () -> Unit,
     modifier: Modifier = Modifier
@@ -204,99 +192,6 @@ fun BadgesDestination(
                             }
                         }
                     }
-                }
-            }
-        }
-
-        // Google Account & Cloud Sync Card
-        Surface(
-            shape = RoundedCornerShape(24.dp),
-            color = PorcelainCard,
-            tonalElevation = 2.dp,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(
-                        imageVector = if (currentUser != null) Icons.Rounded.CloudDone else Icons.Rounded.CloudSync,
-                        contentDescription = null,
-                        tint = if (currentUser != null) MintAccent else VioletPrimary
-                    )
-                    Text(
-                        text = if (currentUser != null) "المزامنة السحابية مفعلة ☁️" else "احفظ تقدمك عبر Google ☁️",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = InkDark,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                if (currentUser != null) {
-                    Text(
-                        text = "مسجل باسم: ${currentUser.displayName ?: currentUser.email ?: "مستخدم Google"}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = InkMuted
-                    )
-                    if (cloudSyncMessage != null) {
-                        Text(
-                            text = cloudSyncMessage,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MintAccent,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        VibeSecondaryButton(
-                            text = "مزامنة الآن",
-                            icon = Icons.Rounded.CloudSync,
-                            onClick = onSyncCloudNow,
-                            borderColor = VioletPrimary,
-                            contentColor = VioletPrimary,
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("cloud_sync_now_button")
-                        )
-                        VibeSecondaryButton(
-                            text = "خروج",
-                            icon = Icons.AutoMirrored.Rounded.Logout,
-                            onClick = onGoogleSignOut,
-                            borderColor = CoralPop.copy(alpha = 0.6f),
-                            contentColor = CoralPop,
-                            modifier = Modifier
-                                .weight(0.8f)
-                                .testTag("google_sign_out_button")
-                        )
-                    }
-                } else {
-                    Text(
-                        text = "سجّل بحساب Google لمزامنة نقاطك وشاراتك وباقاتك الخاصة والانضمام لغرف الشلة.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = InkMuted
-                    )
-                    if (authError != null) {
-                        Text(
-                            text = authError,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = CoralPop
-                        )
-                    }
-                    VibePrimaryButton(
-                        text = if (isSigningIn) "جاري تسجيل الدخول..." else "تسجيل الدخول عبر Google",
-                        icon = Icons.AutoMirrored.Rounded.Login,
-                        enabled = !isSigningIn,
-                        onClick = onGoogleSignIn,
-                        modifier = Modifier.testTag("badges_google_signin_button")
-                    )
                 }
             }
         }
