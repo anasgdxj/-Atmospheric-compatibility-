@@ -119,7 +119,6 @@ import com.example.ui.theme.VioletSoft
 import com.example.util.WeeklyCountdown
 import com.example.util.rememberReducedMotion
 import com.example.viewmodel.MainTab
-import com.google.firebase.auth.FirebaseUser
 
 @Composable
 fun HomeScreen(
@@ -134,10 +133,6 @@ fun HomeScreen(
     showJoinDialog: Boolean,
     joinInput: String,
     joinError: String?,
-    currentUser: FirebaseUser?,
-    isSigningIn: Boolean,
-    authError: String?,
-    cloudSyncMessage: String?,
     onSelectTab: (MainTab) -> Unit,
     onNameChanged: (String) -> Unit,
     onSelectAvatar: (VibeAvatar) -> Unit,
@@ -153,9 +148,6 @@ fun HomeScreen(
     onRevisitStart: () -> Unit,
     onToggleMute: () -> Unit,
     onResetStats: () -> Unit,
-    onGoogleSignIn: () -> Unit,
-    onGoogleSignOut: () -> Unit,
-    onSyncCloudNow: () -> Unit,
     onOpenJoinDialog: () -> Unit,
     onDismissJoinDialog: () -> Unit,
     onJoinInputChanged: (String) -> Unit,
@@ -278,13 +270,6 @@ fun HomeScreen(
 
                                 MainTab.BADGES -> BadgesDestination(
                                     stats = stats,
-                                    currentUser = currentUser,
-                                    isSigningIn = isSigningIn,
-                                    authError = authError,
-                                    cloudSyncMessage = cloudSyncMessage,
-                                    onGoogleSignIn = onGoogleSignIn,
-                                    onGoogleSignOut = onGoogleSignOut,
-                                    onSyncCloudNow = onSyncCloudNow,
                                     onSelectAvatar = onSelectAvatar,
                                     onResetStats = onResetStats
                                 )
