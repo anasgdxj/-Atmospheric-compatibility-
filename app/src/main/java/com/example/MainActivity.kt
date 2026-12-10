@@ -26,15 +26,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.firebase.configureAppCheck
 import com.example.ui.components.JoinChallengeDialog
 import com.example.ui.screens.CustomPackBuilderScreen
 import com.example.ui.screens.HomeScreen
@@ -52,7 +49,6 @@ import com.example.util.VibeCardExporter
 import com.example.util.rememberReducedMotion
 import com.example.viewmodel.VibeMatchViewModel
 import com.example.viewmodel.VibeScreen
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -61,9 +57,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        // Configure Firebase App Check with launch intent before any UI, ViewModel, or Firebase calls.
-        configureAppCheck(this, intent)
 
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
@@ -78,13 +71,6 @@ class MainActivity : ComponentActivity() {
                 val snackbarHostState = remember { SnackbarHostState() }
                 val scope = rememberCoroutineScope()
                 val reducedMotion = rememberReducedMotion()
-
-                LaunchedEffect(Unit) {
-                    // Let initial SurfaceSyncGroup frame transaction complete before CredentialManager IPC.
-                    withFrameNanos { }
-                    delay(350L)
-                    viewModel.attemptStartupAutoSignIn(this@MainActivity)
-                }
 
                 Scaffold(
                     containerColor = MidnightDeep,
@@ -140,10 +126,6 @@ class MainActivity : ComponentActivity() {
                                         showJoinDialog = uiState.showJoinDialog,
                                         joinInput = uiState.joinInput,
                                         joinError = uiState.joinError,
-                                        currentUser = uiState.currentUser,
-                                        isSigningIn = uiState.isSigningIn,
-                                        authError = uiState.authError,
-                                        cloudSyncMessage = uiState.cloudSyncMessage,
                                         onSelectTab = viewModel::selectMainTab,
                                         onNameChanged = viewModel::onCreatorNameChanged,
                                         onSelectAvatar = viewModel::selectAvatar,
@@ -159,9 +141,6 @@ class MainActivity : ComponentActivity() {
                                         onRevisitStart = viewModel::openStartScreen,
                                         onToggleMute = viewModel::toggleSoundMute,
                                         onResetStats = viewModel::resetPlayerStats,
-                                        onGoogleSignIn = { viewModel.signInWithGoogle(this@MainActivity) },
-                                        onGoogleSignOut = { viewModel.signOutGoogle(this@MainActivity) },
-                                        onSyncCloudNow = viewModel::syncToCloudIfSignedIn,
                                         onOpenJoinDialog = viewModel::openJoinDialog,
                                         onDismissJoinDialog = viewModel::closeJoinDialog,
                                         onJoinInputChanged = viewModel::onJoinInputChanged,
@@ -179,29 +158,7 @@ class MainActivity : ComponentActivity() {
 
                                 is VibeScreen.Squad -> {
                                     SquadScreen(
-                                        currentUser = uiState.currentUser,
-                                        isSigningIn = uiState.isSigningIn,
-                                        authError = uiState.authError,
-                                        squadRooms = uiState.squadRooms,
-                                        activeRoom = uiState.activeSquadRoom,
-                                        isSquadLoading = uiState.isSquadLoading,
                                         squadError = uiState.squadError,
-                                        onGoogleSignIn = { viewModel.signInWithGoogle(this@MainActivity) },
-                                        onJoinRoomByCode = viewModel::openSquadRoomById,
-                                        onSelectRoom = viewModel::selectSquadRoom,
-                                        onPlayRoom = viewModel::playActiveSquadRoom,
-                                        onCopyInvite = { url ->
-                                            copyToClipboard(url)
-                                            viewModel.soundEngine.playCopyChime()
-                                            scope.launch {
-                                                snackbarHostState.showSnackbar("تم نسخ رابط غرفة الشلة بنجاح!")
-                                            }
-                                        },
-                                        onShareInvite = { room, url ->
-                                            viewModel.soundEngine.playPop()
-                                            shareSquadInviteText(room.title, room.id, url)
-                                        },
-                                        onStartNewQuizForSquad = viewModel::resetToHome,
                                         onBack = viewModel::navigateBack
                                     )
                                 }
